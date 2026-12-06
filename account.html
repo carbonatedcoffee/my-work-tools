@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ '회원가입' if register else '로그인' }} · 몽글페이지</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;color:#302a36;background:#fffdfb radial-gradient(#ece6e8 1px,transparent 1px) 0 0 / 19px 19px;
+      font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+    main {width:min(445px,92%);margin:0 auto;padding:clamp(18px,5vh,54px) 0}
+    a {color:inherit;text-decoration:none}
+    header {display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;font-size:25px;font-weight:900}
+    section {border:2px solid #302a36;box-shadow:3px 5px #302a36;background:white;border-radius:26px;padding:clamp(20px,5vw,32px)}
+    h1,p {margin:0}
+    h1 {font-size:1.58rem;letter-spacing:-.055em}
+    p {margin-top:8px;font-size:.93rem;color:#6a5e70}
+    nav {display:grid;grid-template-columns:1fr 1fr;background:#f5f2f6;padding:5px;border-radius:16px;margin:23px 0 19px}
+    nav a {text-align:center;border-radius:12px;padding:9px;font-size:.96rem;font-weight:700;color:#645e6b}
+    nav a[aria-current] {background:#ffe0eb;color:#822845;box-shadow:0 1px 3px #391c2e1c}
+    form,label {display:grid;gap:15px}
+    label {gap:6px;font-size:.92rem;font-weight:700}
+    input,button {font:inherit;font-weight:400;font-size:1rem;letter-spacing:-.03em;padding:12px 13px;border:1px solid #d8d0dc;border-radius:12px;width:100%;min-width:0;color:#302a36;background:white}
+    button {background:#ffa9c4;cursor:pointer;font-weight:800;border:1.7px solid #302a36;box-shadow:1px 3px #302a36;margin-top:6px}
+    button:hover {background:#ff94b7}
+    :focus-visible {outline:3px solid #9973cd;outline-offset:2px}
+    .error {background:#fff0f3;border-radius:10px;padding:10px 13px;color:#ab2147;margin:0 0 16px}
+    footer {text-align:center;margin-top:22px;color:#635c6c;font-size:.95rem}
+    footer a {text-decoration:underline;text-underline-offset:4px}
+    small {font-size:.83rem;color:#675a6b;line-height:1.55}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg width="53" height="44" viewBox="0 0 100 84" aria-hidden="true">
+        <g stroke="#342937" stroke-width="4.2" stroke-linecap="round">
+          <path d="M23 73C-2 73-4 40 15 35C12 17 29 8 43 15C56-4 84 7 82 30C105 34 103 69 80 71Q52 76 23 73Z" fill="#ffb1cc"/>
+          <path d="M35 43v5m30-5v5M44 49q6 9 12 0" fill="none"/>
+        </g>
+        <g fill="#f7769e"><ellipse cx="25" cy="53" rx="7" ry="4"/><ellipse cx="75" cy="53" rx="7" ry="4"/></g>
+      </svg>
+      몽글페이지
+    </header>
+    <section>
+      <h1>{{ '나만의 계정 만들기' if register else '내 페이지에 로그인' }}</h1>
+      <p>{{ '실명 대신 친구들이 알아볼 별명을 사용해 주세요.' if register else '가입할 때 정한 별명으로 내 페이지와 방명록을 열어요.' }}</p>
+      <nav aria-label="계정 메뉴">
+        <a href="?mode=login&amp;challenge={{ challenge }}" {% if not register %}aria-current="page"{% endif %}>로그인</a>
+        <a href="?mode=register&amp;challenge={{ challenge }}" {% if register %}aria-current="page"{% endif %}>회원가입</a>
+      </nav>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <!-- 이 양식은 Flask 서버에서만 표시하고 처리합니다. -->
+      <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>별명
+          <input type="text" name="name" value="{{ name }}" autocomplete="username" placeholder="한글, 영문, 숫자 등 2~16자" minlength="2" maxlength="16" required>
+        </label>
+        <label>발표용 비밀번호
+          <input type="password" name="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" minlength="8" maxlength="96" placeholder="8자 이상" required>
+        </label>
+        {% if register %}
+        <label>비밀번호 확인
+          <input type="password" name="repeat" autocomplete="new-password" minlength="8" maxlength="96" placeholder="비밀번호를 한 번 더 입력하세요" required>
+        </label>
+        {% if code_needed %}
+        <label>수업 참여 코드
+          <input name="join" maxlength="80" placeholder="발표자가 알려 준 코드" autocomplete="off" required>
+        </label>
+        {% endif %}
+        <small>다른 사이트에서 쓰는 비밀번호는 피하세요. 이 수업용 계정은 비밀번호 찾기 기능이 없어요.</small>
+        {% endif %}
+        <button type="submit">{{ '가입하고 시작하기' if register else '로그인하기' }}</button>
+      </form>
+    </section>
+    <footer><a href="{{ back }}">홈으로 돌아가기</a></footer>
+  </main>
+</body>
+</html>

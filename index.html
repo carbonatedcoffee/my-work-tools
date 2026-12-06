@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="ko">
+<!--
+  몽글페이지 · 수업 발표용
+  기본 HTML에 스타일과 버튼 동작을 함께 담았습니다.
+  파일로 열면 혼자 꾸며 볼 수 있고, Flask를 실행하면 계정별로 저장됩니다.
+  GitHub에 올릴 때는 안내서에 따라 서버에서 연결된 index.html을 받으세요.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>몽글페이지 · 나만의 웹페이지 공간</title>
+  <style>
+    /* 1. 모든 화면에 공통으로 사용하는 색상과 기본 모양 */
+    :root {
+      --ink:#302a36;
+      --pink:#ff9fbe;
+      --deep:#bb3566;
+      --muted:#6d6875;
+      --border:#e7e1e8;
+      --paper:#fffdfb;
+    }
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    body, h1, h2, h3, p {margin:0}
+    body {
+      color:var(--ink);
+      background-color:var(--paper);
+      background-image:radial-gradient(#ece6e8 .85px,transparent 1px);
+      background-size:19px 19px;
+      font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+      letter-spacing:-.035em;
+      word-break:keep-all;
+      overflow-wrap:anywhere;
+    }
+    button,input,select,textarea {font:inherit;letter-spacing:inherit;color:inherit}
+    button {border:0;background:none;cursor:pointer;padding:0;font-weight:700;transition:background .16s,transform .16s,box-shadow .16s}
+    button:disabled {opacity:.4;cursor:default}
+    button:focus-visible, a:focus-visible {outline:3px solid #7966d7;outline-offset:4px}
+    button:active:not(:disabled) {transform:translateY(2px)}
+    svg {display:block;flex-shrink:0;overflow:visible}
+    .icon {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+    .row,.btn,.icon-btn,nav,.brand,.nav-btn,.toolbar,.tool {display:flex;align-items:center;gap:9px}
+    .wrap {flex-wrap:wrap}
+    .spread {justify-content:space-between}
+    .grow {flex:1;min-width:0}
+    .btn,.icon-btn {justify-content:center;background:white;border:1px solid #ded9e1;min-height:42px;border-radius:12px;padding:9px 16px;font-size:.922rem;white-space:nowrap}
+    .icon-btn {width:40px;min-height:40px;padding:0;border-color:transparent}
+    .btn .icon {width:18px;height:18px}
+    .btn:hover,.icon-btn:hover,.tool:hover,.soft:hover {background:#fff0f5}
+    .btn.primary {background:#ffa8c4;border:1.6px solid var(--ink);box-shadow:1px 2px 0 var(--ink);color:var(--ink)}
+    .btn.primary:hover {background:#ff93b6}
+    .btn.danger {color:#b42e47;background:#fff1f3;border-color:#ffcdd6}
+    .btn.dark {background:var(--ink);color:white;border-color:var(--ink)}
+    .plain {font-size:.9rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+    .plain:hover {color:var(--deep)}
+    .muted {font-size:.9rem;color:var(--muted);font-weight:400;line-height:1.65}
+    .bar {background:white;border-bottom:1px solid var(--border)}
+    .bar-inner {max-width:1220px;margin:auto;min-height:82px;padding:0 44px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+    .brand {font-size:1.5rem;letter-spacing:-.045em;font-weight:800;gap:10px;-webkit-text-stroke:.35px;white-space:nowrap}
+    .logo {width:50px;height:44px}
+    nav {gap:10px;margin-left:auto}
+    .nav-btn {padding:10px 17px;border-radius:50px;font-size:.98rem;color:#615b68;white-space:nowrap;gap:7px}
+    .nav-btn:hover {background:#f7f4f6}
+    .nav-btn.active {background:#ffe6ef;color:#973452}
+    .profile {width:45px;height:45px;border-radius:50%;background:#e9defd;border:1.7px solid var(--ink);overflow:hidden;position:relative}
+    .profile:hover {transform:rotate(7deg)}
+    .profile svg {position:absolute;width:102%;height:102%;left:-1%;top:2%}
+    .separator {height:24px;width:1px;background:var(--border)}
+    .container {max-width:1152px;margin:auto;padding:0 44px 80px}
+    /* 2. 첫 화면의 제목과 세 가지 메뉴 */
+    .hero {text-align:center;position:relative;padding:68px 0 47px}
+    h1,h2,h3 {line-height:1.35;letter-spacing:-.055em}
+    .hero h1 {font-size:clamp(2rem,4vw,3.15rem);font-weight:800;letter-spacing:-.045em;-webkit-text-stroke:.55px;position:relative;display:inline-block;z-index:0}
+    .accent {position:relative;white-space:nowrap}
+    .underline {position:absolute;width:105%;height:20px;left:-2%;bottom:0;z-index:-1}
+    .hero p {color:#69616f;font-size:1.085rem;margin-top:14px;letter-spacing:-.038em}
+    .doodle {position:absolute;pointer-events:none}
+    .twinkles {width:58px;left:-85px;top:-6px;transform:rotate(-8deg)}
+    .floating-heart {width:82px;right:-106px;top:-8px}
+    .menu-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+    .menu-card {
+      width:100%;padding:22px 12px 30px;
+      border:2px solid var(--ink);border-radius:25px;
+      box-shadow:3px 5px 0 var(--ink);
+      display:flex;align-items:center;flex-direction:column;justify-content:center;
+    }
+    .menu-card:hover {transform:translate(-1px,-5px);box-shadow:4px 10px 0 var(--ink)}
+    .menu-card:active:not(:disabled) {transform:translate(2px,3px);box-shadow:1px 2px 0 var(--ink)}
+    .menu-card:nth-child(1) {background:#ffdeea}
+    .menu-card:nth-child(2) {background:#fff1be}
+    .menu-card:nth-child(3) {background:#e9e1ff}
+    .menu-card .art {width:78%;max-width:244px;height:auto;aspect-ratio:240/186;margin-bottom:9px;transition:transform .22s}
+    .menu-card:hover .art {transform:rotate(-3deg) scale(1.045)}
+    .menu-card strong {font-size:1.48rem;letter-spacing:-.045em;font-weight:800;-webkit-text-stroke:.35px}
+    .menu-card span {margin-top:6px;font-size:.965rem;font-weight:500;color:#5d5262;letter-spacing:-.038em}
+    .shelf {margin-top:63px}
+    .shelf-head {margin-bottom:19px}
+    .shelf h2 {font-size:1.42rem;-webkit-text-stroke:.45px;display:flex;align-items:center;gap:10px;letter-spacing:-.06em}
+    .shelf-head .plain {font-size:.93rem;font-weight:600;padding:5px 0}
+    .templates {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+    .template {text-align:left;min-width:0;display:block}
+    .template .thumb {border:1.6px solid var(--ink);border-radius:17px;transition:transform .18s,box-shadow .18s}
+    .template:hover .thumb {transform:translateY(-4px);box-shadow:2px 4px 0 var(--ink)}
+    .template strong {display:block;margin-top:10px;font-weight:700;font-size:1rem;padding-left:3px}
+    .thumb {position:relative;overflow:hidden;container-type:inline-size;background:#fff;aspect-ratio:10/6.4;border:1px solid var(--border);border-radius:12px}
+    /* 3. 페이지 관리 및 방명록 */
+    .screen-title {margin:52px 0 26px;gap:16px}
+    .screen-title h1 {font-size:2rem;font-weight:900;-webkit-text-stroke:.7px}
+    .stats {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:30px}
+    .stat {border:1.5px solid var(--ink);box-shadow:2px 3px 0 var(--ink);border-radius:18px;padding:22px 25px;background:#ffe1eb;display:flex;align-items:center;justify-content:space-between}
+    .stat:nth-child(2) {background:#fff1c5}
+    .stat:nth-child(3) {background:#eae1ff}
+    .stat strong {font-size:1.9rem}
+    .stat span {font-weight:700}
+    .filters {margin-bottom:18px;gap:10px}
+    .filter {font-size:.93rem;padding:8px 15px;background:white;border:1px solid var(--border);border-radius:50px}
+    .filter.active {background:var(--ink);color:white;border-color:var(--ink)}
+    .list {display:grid;gap:16px}
+    .entry,.empty {background:white;border:1px solid #dfd9e2;border-radius:20px;padding:20px;box-shadow:0 3px 0 #34293908}
+    .entry {display:flex;align-items:center;gap:22px}
+    .entry .thumb {width:152px;flex:none}
+    .entry h3 {font-size:1.15rem;overflow-wrap:anywhere}
+    .entry p {margin-top:7px}
+    .entry .btn {font-size:.9rem;padding:8px 13px}
+    .tag {font-size:.82rem;padding:4px 10px;background:#f2f0f5;border-radius:18px;font-weight:700;white-space:nowrap}
+    .tag.open {color:#276551;background:#d9f8e8}
+    .tag.wait {color:#925613;background:#fff0cc}
+    .empty {text-align:center;padding:58px 15px}
+    .empty .art {width:160px;margin:0 auto 12px}
+    .empty p {margin:10px 0 22px}
+    .empty .btn {margin:auto}
+    .avatar {width:49px;height:49px;border:1px solid #33283c33;border-radius:15px;display:grid;place-items:center;flex:none;align-self:flex-start}
+    .memo-content {white-space:pre-wrap}
+    .date-head {margin:10px 0 -3px;font-weight:700;color:var(--muted);font-size:.92rem}
+    /* 4. 흰 편집 영역과 아래쪽 도구 모음 */
+    .workspace {min-height:100dvh;background:white}
+    .edit-head {position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border);padding:15px 4%;min-height:76px;background:white}
+    .edit-head h2 {font-size:1.13rem;white-space:nowrap}
+    #pageName {min-width:0;width:clamp(100px,22vw,300px);border:1px solid transparent;text-overflow:ellipsis;padding:8px 11px;font-weight:600}
+    #pageName:hover,#pageName:focus {border-color:#eadde5}
+    .stage-wrap {position:relative;display:flex;align-items:center;justify-content:center;min-height:calc(100dvh - 284px);padding:12px 0 0}
+    .stage {overflow:hidden;position:relative;container-type:inline-size;aspect-ratio:10/6.4;width:min(100%,1100px,calc((100dvh - 300px)*1.5625));margin:auto}
+    .stage,.thumb {background-position:center;background-size:cover}
+    #canvas {outline:1px dashed #ede9ed}
+    .element {position:absolute;display:block;user-select:none;line-height:1.4;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:manipulation}
+    .element img,.element>svg {width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+    #canvas .element {cursor:grab;touch-action:none}
+    #canvas .element:active {cursor:grabbing}
+    #canvas .element:hover,.element.chosen {outline:2px dashed #ca5487;outline-offset:4px;border-radius:3px}
+    .element.chosen {outline-style:solid}
+    .element.chosen::after {content:"";position:absolute;right:-8px;bottom:-8px;width:9px;height:9px;border-radius:50%;border:2px solid #c64881;background:white}
+    .toolbar {width:max-content;max-width:96%;margin:20px auto 0;border:1.7px solid var(--ink);box-shadow:2px 4px var(--ink);border-radius:21px;padding:8px;gap:4px;background:#fff;position:sticky;bottom:21px;z-index:4;justify-content:center}
+    .tool {flex-direction:column;gap:5px;min-width:105px;border-radius:13px;padding:8px 12px;font-size:.875rem}
+    .tool .icon {width:25px;height:25px;stroke-width:1.8}
+    .tool:nth-child(2) .icon {color:#477fa5}
+    .tool:nth-child(3) .icon {color:#af7825}
+    .tool:nth-child(4) .icon {color:#ba4675}
+    .tool:nth-child(5) .icon {color:#7759b5}
+    #editor {padding-bottom:22px;display:flex;flex-direction:column}
+    #editor .stage-wrap {flex:1}
+    #editor .toolbar {margin-top:10px}
+    #editor .stage {min-width:min(100%,410px)}
+    @media(max-height:580px) {
+      #editor .edit-head,#editor .toolbar {position:static}
+      .stage-wrap {padding-block:16px}
+    }
+    #inspector {position:relative;z-index:3;max-width:96%;margin:0 auto;padding:9px;justify-content:center;gap:7px;flex-wrap:wrap}
+    #inspector .btn {padding:5px 11px;min-height:36px}
+    #inspector input[type=range] {width:110px;padding:0}
+    .widget {background:white;border:.23cqw solid currentColor;box-shadow:.35cqw .4cqw currentColor;border-radius:1.8cqw;padding:1.2cqw;font-size:2.3cqw;font-weight:800;text-decoration:none;display:block;overflow:hidden}
+    .sticky {padding:2.2cqw 1.4cqw 1.4cqw;box-shadow:.2cqw .45cqw 1cqw #2c23312a;min-height:11cqw;text-align:left;font-size:1.7cqw;line-height:1.4;overflow:hidden;max-height:29cqw;display:flex;flex-direction:column;gap:1cqw;color:var(--ink)}
+    .sticky::before {content:"";position:absolute;top:-.65cqw;left:35%;width:30%;height:2cqw;background:#ffffffb8;transform:rotate(-4deg)}
+    .sticky div {flex:1;overflow:auto;white-space:pre-wrap}
+    .sticky b {font-size:1.4cqw}
+    #previewStage .sticky {cursor:pointer}
+    .note-detail {white-space:pre-wrap;padding:20px;border-radius:12px}
+    #preview .stage {width:min(100%,1100px);margin:30px auto}
+    #preview .guest-actions {padding:5px 18px 32px;justify-content:center}
+    /* 5. 대화 상자와 입력 양식 */
+    dialog {color:var(--ink);border:1.8px solid var(--ink);box-shadow:4px 5px 0 var(--ink);width:min(460px,92vw);max-height:88dvh;border-radius:23px;padding:25px;overflow:auto}
+    dialog::backdrop {background:#26183247;backdrop-filter:blur(3px)}
+    dialog h2 {font-size:1.33rem}
+    dialog header {margin-bottom:17px}
+    dialog.wide {width:min(810px,94vw)}
+    dialog .templates {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stack {display:grid;gap:15px}
+    .stack>* {min-width:0}
+    .field {display:grid;gap:6px;font-size:.91rem;font-weight:700}
+    input,select,textarea {width:100%;border-radius:11px;border:1px solid #dbd4dd;background:#fff;padding:11px 12px;font-size:1rem;font-weight:400;outline:none}
+    input:focus,select:focus,textarea:focus {border-color:#cc5385;box-shadow:0 0 0 3px #fff0f5}
+    input[type=range] {accent-color:#c94c7f;min-width:0}
+    input[type=color] {height:43px;padding:3px;cursor:pointer}
+    input[type=checkbox] {width:19px;height:19px;accent-color:#c14075}
+    select {appearance:none;padding-right:36px;background:white url("data:image/svg+xml,%3Csvg width='14' height='10' viewBox='0 0 14 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 2L7 7L12 2' fill='none' stroke='%23413b49' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 13px center}
+    textarea {resize:vertical;min-height:98px}
+    .chips {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px}
+    .swatch {width:35px;height:35px;border:1px solid #302a3633;border-radius:50%}
+    .swatch.selected {outline:2px solid var(--ink);outline-offset:3px}
+    .stickers {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .stickers button {padding:10px;background:#fbf8fb;border-radius:16px}
+    .stickers button:hover {background:#ffe6ef;transform:scale(1.04)}
+    .stickers svg {width:100%;aspect-ratio:1}
+    .notice {background:#f8f5fb;color:#5e5367;font-size:.91rem;border-radius:13px;padding:14px;line-height:1.65}
+    .error {font-size:.9rem;color:#b12849}
+    .error:empty {display:none}
+    #saveMode {padding:9px 16px;background:#fff2c7;color:#64441c;font-size:.9rem;text-align:center}
+    #dialogActions.exit-options {display:grid;grid-template-columns:1fr;gap:10px}
+    #dialogActions.exit-options button {width:100%;min-height:45px}
+    #dialogActions.exit-options .primary {order:-2}
+    #dialogActions.exit-options .danger {order:-1}
+    #dialogActions.exit-options .keep {order:0}
+    .stack input:disabled {opacity:.6}
+    #canvas .element.chosen {outline:2px solid #c34779;outline-offset:3px}
+    @media(max-height:540px) {
+      #dialogActions:not(.exit-options) {background:white;position:sticky;bottom:-2px;padding-block:8px}
+    }
+    .actions {justify-content:flex-end;gap:10px;margin-top:5px}
+    #toast {pointer-events:none;position:fixed;margin:auto;bottom:35px;left:50%;transform:translateX(-50%);background:#31293a;color:white;padding:13px 21px;font-size:.94rem;border-radius:15px;max-width:90vw;width:max-content;z-index:20;box-shadow:0 4px 14px #35253820}
+    /* 6. 태블릿과 휴대폰 화면 */
+    @media(max-width:930px) {
+      .container,.bar-inner {padding-left:28px;padding-right:28px}
+      .menu-grid {gap:18px}
+      .menu-card {padding:18px 8px 25px}
+      .menu-card strong {font-size:1.2rem}
+      .menu-card span {font-size:.85rem}
+      .shelf {margin-top:50px}
+      .templates {gap:15px}
+      .entry {flex-wrap:wrap;gap:15px}
+      .entry>.actions {width:100%;justify-content:flex-start}
+      .edit-head {gap:6px;padding:12px 18px;flex-wrap:wrap}
+      .edit-head .btn {padding:8px 10px}
+      .edit-head .separator {display:none}
+      .nav-btn {padding:9px 12px}
+      .bar-inner {gap:15px}
+      .stage-wrap {min-height:0}
+    }
+    @media(max-width:720px) {
+      .bar-inner {padding:10px 20px 8px;flex-wrap:wrap;gap:6px;min-height:auto}
+      .brand {font-size:1.28rem;gap:7px}
+      .logo {width:42px;height:38px}
+      .profile {width:38px;height:38px}
+      .bar-inner .separator {display:none}
+      nav {order:3;width:100%;justify-content:center;gap:4px}
+      .nav-btn {font-size:.89rem;padding:7px 13px;gap:5px}
+      .nav-btn .icon {width:17px;height:17px}
+      .container {padding:0 20px 50px}
+      .hero {padding:43px 0 32px}
+      .hero h1 {font-size:clamp(1.45rem,6.7vw,2.1rem);-webkit-text-stroke:.65px}
+      .hero p {font-size:.92rem;margin:11px auto 0;max-width:290px}
+      .underline {height:12px}
+      .twinkles {width:30px;left:-37px;top:-2px}
+      .floating-heart {width:43px;right:-47px;top:-3px}
+      .menu-grid {grid-template-columns:1fr;gap:17px}
+      .menu-card {flex-direction:row;flex-wrap:wrap;justify-content:start;align-content:center;position:relative;min-height:132px;text-align:left;padding:20px 10px 20px 38%;border-radius:19px;box-shadow:2px 4px 0 var(--ink)}
+      .menu-card .art {width:34%;left:2%;position:absolute;max-height:120px;margin:0}
+      .menu-card strong,.menu-card span {width:100%}
+      .menu-card strong {font-size:clamp(1rem,4.5vw,1.3rem)}
+      .menu-card span {font-size:clamp(.8rem,3.45vw,1rem);margin-top:5px}
+      .shelf {margin-top:41px}
+      .shelf h2 {font-size:1.14rem;gap:6px}
+      .shelf-head {margin-bottom:14px}
+      .shelf-head .plain {font-size:.86rem}
+      .templates,dialog .templates {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .template strong {font-size:.9rem;margin-top:6px}
+      .template .thumb {border-radius:12px}
+      .screen-title {margin:28px 0 18px}
+      .screen-title h1 {font-size:1.5rem}
+      .stats {gap:9px;margin-bottom:21px}
+      .stat {padding:13px 5px;display:grid;justify-items:center;justify-content:center;border-radius:13px}
+      .stat span {font-size:.84rem}
+      .stat strong {font-size:1.45rem}
+      .filters {gap:5px}
+      .filter {font-size:.84rem;padding:7px 10px}
+      .entry {padding:14px;gap:12px}
+      .entry .thumb {width:85px}
+      .entry h3 {font-size:1rem}
+      .entry .btn {font-size:.84rem;padding:7px 9px;min-height:38px}
+      .entry .muted {font-size:.82rem}
+      .entry .actions {gap:6px}
+      .edit-head h2 {font-size:1rem}
+      .edit-head {padding:8px;justify-content:center}
+      #pageName {width:calc(100% - 155px)}
+      .edit-head .grow:empty {display:none}
+      .edit-head .btn {font-size:.85rem;min-height:38px;padding:6px 10px}
+      .tool {font-size:clamp(.68rem,2.85vw,.85rem);padding:9px 1px;min-width:0;flex:1 0 auto;gap:6px;letter-spacing:-.06em}
+      .toolbar {width:96%;padding:6px 3px;gap:0}
+      #inspector {gap:4px}
+      #inspector .btn {padding:5px 7px;font-size:.83rem}
+      #inspector input[type=range] {width:75px}
+      .stage-wrap {min-height:0}
+      .stage {width:100%}
+      dialog {padding:19px}
+      .stickers {gap:6px}
+    }
+    @media(prefers-reduced-motion:reduce) {* {transition:none!important}}
+    /* 계정 표시와 친구들의 공개 페이지 */
+    .account-btn {display:flex;align-items:center;gap:9px;flex:none;font-size:.94rem}
+    #accountLabel {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:105px}
+    .account-btn:hover {color:var(--deep)}
+    #galleryList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:17px;margin-top:24px}
+    .galleryItem {background:white;border:1.5px solid var(--ink);border-radius:20px;display:flex;align-items:center;text-align:left;gap:16px;padding:22px 20px;box-shadow:0 3px var(--ink)}
+    .galleryItem svg {flex:none}
+    .galleryItem:hover {transform:translateY(-3px);background:#fff6f9}
+    .galleryItem strong {display:block;overflow-wrap:anywhere;font-size:1.1rem}
+    .galleryItem small {display:block;margin-top:5px;color:var(--muted);font-weight:500}
+    @media(min-width:721px) and (max-width:1000px) {
+      .bar-inner {padding:0 16px;gap:10px}
+      .bar-inner nav {gap:2px}
+      .nav-btn {padding:9px 8px;font-size:.9rem}
+      #accountLabel {max-width:60px}
+      .bar-inner .separator {display:none}
+    }
+    @media(max-width:720px) {
+      .bar-inner nav {justify-content:space-between;gap:0}
+      .bar-inner .nav-btn {padding:8px 6px;font-size:.85rem;gap:4px}
+      #accountLabel {max-width:78px}
+    }
+    @media(max-width:380px) {
+      .bar-inner {padding-left:12px;padding-right:12px}
+      .bar-inner .nav-btn .icon {display:none}
+      #accountLabel {max-width:65px}
+    }
+  </style>
+</head>
+<body>
+  <!-- 그림과 아이콘을 파일 안에 넣어 인터넷이 없어도 보이게 했습니다. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="spark" viewBox="0 0 40 48">
+        <path d="M20 2Q22 21 38 24Q22 26 20 46Q17 27 2 24Q17 20 20 2Z" fill="#ffda5f" stroke="#352c39" stroke-width="2.6" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="heart" viewBox="0 0 64 60">
+        <path d="M32 55C27 49 3 36 3 19C3 1 23-2 32 13C42-2 61 2 61 19C61 35 39 50 32 55Z" fill="#ff91b2" stroke="#352c39" stroke-width="3.4" stroke-linejoin="round"/>
+        <path d="M11 19Q12 11 19 11" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="cloud" viewBox="0 0 100 84">
+        <g stroke="#342937" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M23 73C-2 73-4 40 15 35C12 17 29 8 43 15C56-4 84 7 82 30C105 34 103 69 80 71Q52 76 23 73Z" fill="#ffb1cc"/>
+          <path d="M24 29Q26 22 34 22" stroke="#fff" fill="none" stroke-width="5"/>
+          <path d="M35 43v5m30-5v5M44 49q6 9 12 0" fill="none"/>
+        </g>
+        <g fill="#fa759e"><ellipse cx="26" cy="53" rx="7" ry="4.5"/><ellipse cx="75" cy="53" rx="7" ry="4.5"/></g>
+      </symbol>
+      <symbol id="rabbit" viewBox="0 0 100 100">
+        <g stroke="#392e3c" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M27 43C1-4 43 0 46 39L55 39C56-3 94 3 75 45C107 60 95 100 50 98C5 99-7 58 27 43Z" fill="#fffefa"/>
+          <path d="M34 65v4m32-4v4M46 72q4 6 8 0" fill="none"/>
+        </g>
+        <g fill="#ffafc4"><ellipse cx="24" cy="75" rx="7" ry="4.7"/><ellipse cx="76" cy="75" rx="7" ry="4.7"/><ellipse cx="32" cy="29" rx="4.7" ry="11" transform="rotate(-20 32 29)"/><ellipse cx="67" cy="29" rx="4.6" ry="11" transform="rotate(14 67 29)"/></g>
+      </symbol>
+      <!-- 첫 번째 카드의 미니 브라우저와 마우스 포인터 -->
+      <symbol id="makeArt" viewBox="0 0 240 186">
+        <g stroke="#332938" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="rotate(-7 115 96)">
+            <rect x="44" y="36" width="149" height="113" rx="13" fill="#fa8fb0"/>
+            <rect x="39" y="31" width="149" height="113" rx="13" fill="#fffdf9"/>
+            <path d="M52 31H175Q188 31 188 44V56H39V44Q39 31 52 31Z" fill="#ff9dbd"/>
+            <g stroke-width="2"><circle cx="54" cy="44" r="3.8" fill="#fff"/><circle cx="67" cy="44" r="3.8" fill="#ffdb70"/><circle cx="80" cy="44" r="3.8" fill="#fff"/></g>
+            <path d="M159 44h15" stroke-width="2.6"/>
+            <rect x="50" y="66" width="127" height="67" rx="6" fill="#bde8ff" stroke-width="2.7"/>
+            <circle cx="78" cy="87" r="11.5" fill="#ffdc6b" stroke-width="2.5"/>
+            <path d="M110 93c-7-1-6-12 2-12 3-10 16-11 20-1 12-4 16 13 4 13Z" fill="#fff" stroke-width="2.3"/>
+            <path d="M50 115Q83 85 121 118Q143 95 177 106V127Q177 133 171 133H56Q50 133 50 127Z" fill="#b3e599" stroke-width="2.6"/>
+            <path d="M101 133Q138 102 177 114V127Q177 133 171 133Z" fill="#85d7a1" stroke-width="2.5"/>
+          </g>
+          <path d="M148 101L207 128L183 136L197 157L180 167L166 145L150 163Z" fill="#ddc8fd"/>
+          <path d="M145 97L204 124L179 132L193 153L177 163L163 141L147 159Z" fill="#fff"/>
+          <path d="M139 89l-4-9m18 9 6-9m-26 20-10-2" fill="none" stroke-width="3"/>
+        </g>
+        <use href="#spark" x="12" y="9" width="34" height="42"/>
+        <use href="#spark" x="194" y="38" width="29" height="34"/>
+        <use href="#spark" x="20" y="125" width="19" height="23"/>
+      </symbol>
+      <!-- 두 번째 장식 그림은 방명록 편지입니다. -->
+      <symbol id="mailArt" viewBox="0 0 240 186">
+        <g stroke="#352b39" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(7 118 95)">
+          <path d="M47 78L108 25Q118 17 128 25L193 78V141Q193 154 181 154H59Q47 154 47 141Z" fill="#f7b955"/>
+          <g transform="rotate(-16 120 80)">
+            <rect x="67" y="33" width="110" height="101" rx="8" fill="#fffefa"/>
+            <use href="#heart" x="103" y="44" width="38" height="36"/>
+            <path d="M84 88H157M84 100H138" stroke-width="3.4" stroke="#897681"/>
+          </g>
+          <path d="M47 76L120 120L193 76V145Q193 156 182 156H58Q47 156 47 145Z" fill="#ffda72"/>
+          <path d="M50 151L109 109Q120 101 131 109L190 151Q187 156 181 156H59Q53 156 50 151Z" fill="#ffe38d"/>
+          <path d="M89 111v5m61-5v5m-36 7q6 9 13 0" fill="none" stroke-width="4"/>
+          <g fill="#ff9b8b" stroke="none"><ellipse cx="80" cy="121" rx="7" ry="4.6"/><ellipse cx="159" cy="121" rx="7" ry="4.6"/></g>
+        </g>
+        <use href="#heart" x="164" y="13" width="39" height="36" transform="rotate(18 184 31)"/>
+        <use href="#spark" x="22" y="40" width="27" height="32"/>
+        <use href="#spark" x="195" y="103" width="30" height="36"/>
+        <path d="M23 104l11 3m-10 13 10-3" stroke="#352b39" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="folderArt" viewBox="0 0 240 186">
+        <g transform="rotate(-6 119 95)" stroke="#352b39" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M41 140V49Q41 38 52 38H90Q95 38 100 45L110 58H176Q186 58 186 70V142Q186 153 175 153H54Q41 153 41 140Z" fill="#b295ed"/>
+          <rect x="59" y="51" width="112" height="86" rx="7" fill="#fff1b6" transform="rotate(-5 115 94)"/>
+          <g transform="rotate(11 130 83)">
+            <rect x="75" y="34" width="105" height="91" rx="7" fill="#fff"/>
+            <path d="M90 50h42m-42 12h65" stroke="#9c91a9" stroke-width="3"/>
+            <path d="M150 47V25C150 15 165 15 165 25V54C165 66 144 66 144 54V33" stroke-width="6.6" fill="none"/>
+            <path d="M150 47V25C150 15 165 15 165 25V54C165 66 144 66 144 54V33" stroke="#ff9dba" stroke-width="2.6" fill="none"/>
+          </g>
+          <path d="M44 146L57 83Q59 75 68 75H194Q205 75 202 86L188 144Q186 154 176 154H53Q45 154 44 146Z" fill="#cbb5ff"/>
+          <path d="M68 87h37" stroke="white" stroke-width="4"/>
+          <path d="M100 108v6m46-6v6m-29 3q6 9 12 0" fill="none" stroke-width="4.1"/>
+          <g stroke="none" fill="#fc94b8"><ellipse cx="89" cy="119" rx="8" ry="5"/><ellipse cx="156" cy="119" rx="8" ry="5"/></g>
+        </g>
+        <use href="#spark" x="13" y="17" width="32" height="39"/>
+        <use href="#spark" x="193" y="25" width="24" height="30"/>
+        <path d="M197 121L204 134L219 136L208 147L210 162L197 155L183 162L186 147L175 136L190 134Z" stroke="#352b39" stroke-width="2.8" stroke-linejoin="round" fill="#ffdc63"/>
+      </symbol>
+    </defs>
+  </svg>
+  <!-- 상단 메뉴는 어느 화면에서든 같은 이름의 화면으로 연결됩니다. -->
+  <header class="bar" id="header">
+    <div class="bar-inner">
+      <button class="brand" onclick="go('home')"><svg class="logo" aria-hidden="true"><use href="#cloud"/></svg>몽글페이지</button>
+      <nav aria-label="주 메뉴">
+        <button class="nav-btn active" data-view="home" onclick="go('home')"><i data-icon="home"></i>홈</button>
+        <button class="nav-btn" id="galleryNav" hidden data-view="gallery" onclick="go('gallery')"><i data-icon="grid"></i>갤러리</button>
+        <button class="nav-btn" data-view="book" onclick="go('book')"><i data-icon="mail"></i>방명록</button>
+        <button class="nav-btn" data-view="manage" onclick="go('manage')"><i data-icon="folder"></i>페이지 관리</button>
+      </nav>
+      <span class="separator"></span>
+      <button class="account-btn" id="accountButton" onclick="profile()" title="내 계정">
+        <span class="profile" aria-hidden="true"><svg><use href="#rabbit"/></svg></span>
+        <span id="accountLabel">로그인</span>
+      </button>
+    </div>
+  </header>
+  <p id="saveMode" role="status" hidden>이 화면에서는 임시 저장만 가능해요. 새로고침하거나 창을 닫으면 내용이 사라집니다. 계속 보관하려면 HTML을 내려받아 브라우저에서 열어 주세요.</p>
+  <main>
+    <section id="home" class="container">
+      <div class="hero">
+        <h1>
+          <svg class="doodle twinkles" viewBox="0 0 64 68" aria-hidden="true">
+            <use href="#spark" x="1" y="7" width="39" height="47"/>
+            <use href="#spark" x="39" y="0" width="21" height="25"/>
+            <circle cx="50" cy="51" r="4.2" fill="#ff94b9" stroke="#352c39" stroke-width="2"/>
+          </svg>
+          나만의 <span class="accent">웹페이지<svg class="underline" preserveAspectRatio="none" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 14 Q82 1 195 12" stroke="#ffb5d0" stroke-width="10" fill="none" stroke-linecap="round"/></svg></span> 공간
+          <svg class="doodle floating-heart" viewBox="0 0 88 82" aria-hidden="true">
+            <path d="M0 67Q32 74 31 57C31 45 14 54 23 63Q44 80 59 40" fill="none" stroke="#4b3949" stroke-width="2.1" stroke-dasharray="4 5" stroke-linecap="round"/>
+            <use href="#heart" width="46" height="44" x="37" y="3" transform="rotate(16 60 25)"/>
+          </svg>
+        </h1>
+        <p>좋아하는 것들로 페이지를 꾸미고, 친구들과 메모를 주고받아요.</p>
+      </div>
+      <div class="menu-grid">
+        <button class="menu-card" onclick="newPage()">
+          <svg class="art" viewBox="0 0 240 186" aria-hidden="true"><use href="#makeArt"/></svg>
+          <strong>나만의 페이지 만들기</strong>
+          <span>빈 페이지에서 자유롭게 꾸며요</span>
+        </button>
+        <button class="menu-card" onclick="go('book')">
+          <svg class="art" viewBox="0 0 240 186" aria-hidden="true"><use href="#mailArt"/></svg>
+          <strong>방명록</strong>
+          <span>친구들이 남긴 메모를 확인해요</span>
+        </button>
+        <button class="menu-card" onclick="go('manage')">
+          <svg class="art" viewBox="0 0 240 186" aria-hidden="true"><use href="#folderArt"/></svg>
+          <strong>페이지 관리</strong>
+          <span>저장한 페이지를 편집하고 공유해요</span>
+        </button>
+      </div>
+      <section class="shelf">
+        <div class="row spread shelf-head">
+          <h2><svg width="27" height="29" viewBox="0 0 32 33" aria-hidden="true"><path d="M14 3L18 11L28 12Q32 13 29 16L22 22L24 30L15 26L7 30L8 21L2 15Q0 11 4 11L11 10Z" fill="#ffdc68" stroke="#342d39" stroke-width="2.1" stroke-linejoin="round"/></svg>추천 템플릿</h2>
+          <button class="plain" onclick="allTemplates()"><i data-icon="grid"></i>전체 보기</button>
+        </div>
+        <div class="templates" id="templateList"></div>
+      </section>
+    </section>
+
+    <section id="gallery" class="container" hidden>
+      <div class="screen-title row spread wrap">
+        <h1>우리 반 갤러리</h1>
+        <button class="btn" onclick="showGallery()"><i data-icon="refresh"></i>새로고침</button>
+      </div>
+      <p class="muted">친구들이 공개한 페이지를 구경하고 메모를 남겨 보세요. 최근에 수정한 페이지부터 보여요.</p>
+      <div id="galleryList" aria-live="polite"></div>
+    </section>
+
+    <section id="manage" class="container" hidden>
+      <div class="screen-title row spread wrap">
+        <h1>페이지 관리</h1>
+        <div class="row wrap">
+          <button class="btn" onclick="loadBackup()"><i data-icon="upload"></i>불러오기</button>
+          <button class="btn primary" onclick="newPage()"><i data-icon="plus"></i>새 페이지</button>
+        </div>
+      </div>
+      <div id="pageStats" class="stats"></div>
+      <div id="pageFilters" class="row wrap filters"></div>
+      <div id="pageList" class="list"></div>
+    </section>
+
+    <section id="book" class="container" hidden>
+      <div class="screen-title row spread wrap">
+        <h1>방명록</h1>
+        <div class="row wrap">
+          <button class="btn" onclick="refreshBook()"><i data-icon="refresh"></i>새로고침</button>
+          <button class="btn" onclick="importMemo()"><i data-icon="mail"></i>메모 가져오기</button>
+        </div>
+      </div>
+      <div id="memoStats" class="stats"></div>
+      <div id="memoFilters" class="row wrap filters"></div>
+      <div id="memoList" class="list"></div>
+    </section>
+
+    <!-- 편집 화면. 아래 도구 모음의 각 버튼은 해당 기능을 실행합니다. -->
+    <section id="editor" class="workspace" hidden>
+      <div class="edit-head row">
+        <button class="icon-btn" onclick="leaveEditor()" aria-label="편집 닫기" title="편집 닫기"><i data-icon="close"></i></button>
+        <h2>페이지 편집</h2>
+        <span class="separator"></span>
+        <input id="pageName" value="제목 없는 페이지" maxlength="45" aria-label="페이지 이름" oninput="editTitle()" onblur="renamePage()">
+        <div class="grow"></div>
+        <button class="icon-btn" id="undo" onclick="undo()" aria-label="실행 취소" title="실행 취소"><i data-icon="undo"></i></button>
+        <button class="icon-btn" id="redo" onclick="redo()" aria-label="다시 실행" title="다시 실행"><i data-icon="redo"></i></button>
+        <span class="separator"></span>
+        <button class="btn" onclick="previewDraft()"><i data-icon="eye"></i>미리보기</button>
+        <button class="btn" onclick="saveDraft()"><i data-icon="save"></i>저장</button>
+        <button class="btn primary" onclick="shareDraft()"><i data-icon="share"></i>공유</button>
+      </div>
+      <div class="stage-wrap"><div id="canvas" class="stage" aria-label="페이지 꾸미기 영역"></div></div>
+      <div id="inspector" class="row" hidden></div>
+      <div class="toolbar" role="toolbar" aria-label="꾸미기 도구">
+        <button class="tool" onclick="textDialog()"><i data-icon="text"></i>텍스트 추가</button>
+        <button class="tool" onclick="imagePicker()"><i data-icon="image"></i>이미지/GIF 추가</button>
+        <button class="tool" onclick="stickerDialog()"><i data-icon="smile"></i>스티커 추가</button>
+        <button class="tool" onclick="backgroundDialog()"><i data-icon="palette"></i>배경 변경</button>
+        <button class="tool" onclick="widgetDialog()"><i data-icon="grid"></i>위젯 추가</button>
+      </div>
+    </section>
+    <section id="preview" class="workspace" hidden>
+      <div class="edit-head row spread" id="previewHead"></div>
+      <div class="stage" id="previewStage"></div>
+      <div class="row guest-actions wrap" id="visitorActions"></div>
+    </section>
+  </main>
+
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <header class="row spread">
+      <h2 id="modalTitle"></h2>
+      <button type="button" class="icon-btn" aria-label="닫기" onclick="closeDialog()"><i data-icon="close"></i></button>
+    </header>
+    <div class="stack" id="dialogBody">
+      <div id="fields" class="stack"></div>
+      <p id="error" class="error" role="alert"></p>
+      <div id="dialogActions" class="actions row"></div>
+    </div>
+  </dialog>
+  <input type="file" id="file" hidden>
+  <div id="toast" role="status" hidden></div>
+  <script id="packedPage" type="application/json">null</script>
+  <script>
+    "use strict";
+    // 자주 쓰는 HTML 요소와 기능을 짧은 이름으로 정리합니다.
+    const byId = id => document.getElementById(id);
+    const modal = byId("modal");
+    const canvas = byId("canvas");
+    const clone = obj => JSON.parse(JSON.stringify(obj));
+    const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+    const clamp = (n,low,high) => Math.min(high,Math.max(low,Number(n)||0));
+    const dateText = time => new Date(time).toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"});
+    const timeText = time => new Date(time).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    const hex = color => /^#[0-9a-f]{6}$/i.test(color) ? color : "#ffffff";
+    const validId = id => typeof id==="string" && /^[0-9a-f]{32}$/.test(id);
+    const isImage = src => typeof src==="string" && /^data:image\/(png|gif|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(src);
+    const safeURL = url => /^https?:\/\//i.test(url) ? url : "";
+    const storageKey = "monglepage.v1";
+    let pages = [], memos = [], nickname = "몽글이";
+    let screen = "home", pageFilter = 0, memoFilter = 0, pageChoice = "";
+    let draft, selected, beforeEdit, changed, past = [], future = [];
+    let originalDraft=null, temporary=false;
+    let viewed, returnTo, external = false, packed = false, timer;
+    // 아이콘의 선을 정의합니다. M은 시작점, L은 직선, Q는 곡선입니다.
+    const paths = {
+      home:"M3 10L12 3L21 10V20H15V14H9V20H3Z",
+      mail:"M4 5H20Q22 5 22 7V17Q22 19 20 19H4Q2 19 2 17V7Q2 5 4 5ZM3 7L12 13L21 7",
+      folder:"M4 5H10L12 8H20Q22 8 22 10V18Q22 20 20 20H4Q2 20 2 18V7Q2 5 4 5ZM3 11H21",
+      grid:"M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z",
+      plus:"M12 4V20M4 12H20",close:"M6 6L18 18M18 6L6 18",
+      save:"M4 3H17L21 7V21H3V3ZM8 3V9H16V3M7 21V14H17V21",
+      eye:"M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+      share:"M9 11L16 7M9 13L16 17M9 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 19a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+      text:"M4 7V4H20V7M12 4V20M8 20H16",
+      image:"M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3ZM3 17L9 11L13 15L16 12L21 17M17 8a1.5 1.5 0 1 1-3 0a1.5 1.5 0 1 1 3 0",
+      smile:"M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M9 9V10M15 9V10M8 14Q12 19 16 14",
+      palette:"M21 11C21 1 6 0 3 9C0 19 12 24 15 20C17 18 11 14 18 14Q21 14 21 11ZM7 11h.1M10 7h.1M15 7h.1M18 10h.1",
+      edit:"M4 15L16 3L21 8L9 20L3 21ZM13 6L18 11",
+      settings:"M4 7H9M15 7H21M4 17H13M19 17H21M15 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0M19 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+      undo:"M4 10H14a6 6 0 0 1 0 12M4 10l5-5M4 10l5 5",
+      redo:"M20 10H10a6 6 0 0 0 0 12M20 10l-5-5M20 10l-5 5",
+      trash:"M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17",
+      upload:"M12 16V3M6 9L12 3L18 9M3 15V21H21V15",
+      refresh:"M20 10A8 8 0 1 0 19 16M20 4V10H14",
+      copy:"M9 9H21V21H9ZM15 6V3H3V15H6"
+    };
+    function icon(name) {
+      return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>';
+    }
+    document.querySelectorAll("[data-icon]").forEach(node => node.outerHTML = icon(node.dataset.icon));
+    function illustration(name) {
+      return '<svg class="art" aria-hidden="true" viewBox="0 0 240 186"><use href="#'+name+'"/></svg>';
+    }
+
+    // 작은 그림을 골라 페이지에 붙입니다. 모든 템플릿도 편집 가능한 요소들로 구성됩니다.
+    const stickers = {
+      rabbit:["토끼",'<use href="#rabbit" width="100" height="100"/>'],
+      cloud:["몽글 구름",'<use href="#cloud" width="100" height="100"/>'],
+      heart:["하트",'<use href="#heart" width="100" height="100"/>'],
+      spark:["반짝이",'<use href="#spark" x="10" width="80" height="100"/>'],
+      star:["별",'<path d="M50 5L64 34L96 39L73 61L78 94L50 78L21 94L26 61L4 39L36 34Z" fill="#ffda66"/><path d="M37 45v5m26-5v5m-18 5q5 8 10 0"/>'],
+      cherry:["체리",'<path d="M23 68Q47 48 54 9Q48 40 73 61" stroke="#476843" stroke-width="5"/><path d="M53 15Q82 3 91 34Q63 35 53 15Z" fill="#7fb971"/><g fill="#f64f68" stroke="#a42d48"><circle cx="24" cy="72" r="20"/><circle cx="73" cy="67" r="20"/></g><path d="M13 67l5-5m43 0l5-5" stroke="white" stroke-width="5"/>'],
+      flower:["꽃",'<g fill="#fffaf6"><path d="M37 24C27-1 72-5 65 25C90 5 107 47 78 49C111 55 90 95 66 75C76 105 28 105 36 76C10 95-6 54 22 50C-7 42 10 7 37 24Z"/></g><circle cx="50" cy="50" r="19" fill="#ffda60"/><path d="M44 46v3m12-3v3M46 55q4 5 8 0"/>'],
+      moon:["초승달",'<path d="M66 6C26 8 8 41 22 72C38 105 84 95 95 65C51 77 38 30 66 6Z" fill="#ffdc78"/><use href="#spark" x="65" y="13" width="27" height="34"/>'],
+      vinyl:["레코드",'<circle cx="50" cy="50" r="47" fill="#242238"/><g stroke="#54506f" stroke-width="1.25"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="35"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="26"/></g><path d="M12 42A40 40 0 0 1 36 13M87 59A40 40 0 0 1 65 86" stroke="#f5eaff" opacity=".5" stroke-width="4.5"/><circle cx="50" cy="50" r="19" fill="#ffabc6"/><circle cx="50" cy="50" r="4.5" fill="#fff"/>'],
+      note:["음표",'<path d="M30 72V24L84 10V59" stroke-width="8"/><path d="M30 24L84 10V24L30 39Z" fill="#493c57"/><g fill="#ffa4be"><ellipse cx="19" cy="76" rx="16" ry="12"/><ellipse cx="73" cy="63" rx="16" ry="12"/></g>'],
+      bow:["리본",'<path d="M48 49L29 90L26 76L10 80L36 46M53 46L77 88L80 72L94 73L66 40" fill="#ffa5c3" stroke="#b54b74"/><path d="M50 41Q4-6 5 40Q5 80 50 47Q98 77 95 35Q94-3 50 41Z" fill="#ffb0c4" stroke="#b54b74"/><path d="M29 36L45 44M70 34L55 43" stroke="#c5517e"/><rect x="42" y="35" width="17" height="18" rx="6" fill="#ffdae6" stroke="#b54b74"/>'],
+      flowerPink:["분홍 꽃",'<path d="M37 24C27-1 72-5 65 25C90 5 107 47 78 49C111 55 90 95 66 75C76 105 28 105 36 76C10 95-6 54 22 50C-7 42 10 7 37 24Z" fill="#ffb4ca"/><circle cx="50" cy="50" r="18" fill="#ffe680"/>'],
+      paper:["메모지",'<path d="M2 12H98V90H2Z" fill="#fffdf7" stroke="#e5b7b1" stroke-width="1.1"/><path d="M9 28H90M9 43H90M9 58H90M9 73H90" stroke="#f8d1d9" stroke-width=".8"/><path d="M31 7L68 5L69 17L32 19Z" fill="#ffadbc" stroke="none" opacity=".83"/>'],
+      whitecloud:["뭉게구름",'<path d="M18 71Q-6 66 6 46Q11 38 23 39Q23 17 44 18Q62 17 68 36Q83 31 87 46Q108 57 91 71Z" fill="white" stroke="none"/>'],
+      cat:["고양이",'<path d="M10 46L15 9L38 26Q50 22 62 26L85 10L90 45Q110 92 51 93Q-8 93 10 46Z" fill="#ffe2bb"/><path d="M35 50v5m30-5v5m-22 6q4 7 7 0q4 7 8 0M6 59l15 3M6 73l14-3m74-11-15 3m15 11-14-3"/>'],
+      letter:["편지",'<use href="#mailArt" width="100" height="100"/>']
+    };
+    function stickerSVG(name) {
+      return `<svg viewBox="0 0 100 100" fill="none" stroke="#342c3b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-label="${stickers[name][0]}">${stickers[name][1]}</svg>`;
+    }
+    // 사용 중인 컴퓨터에 글꼴이 없으면 뒤에 적힌 글꼴을 사용합니다.
+    const fonts = {
+      basic:'"Malgun Gothic","Apple SD Gothic Neo",sans-serif',
+      serif:'Georgia,"Batang","Noto Serif CJK KR",serif',
+      round:'"Comic Sans MS","Arial Rounded MT Bold","Malgun Gothic",sans-serif',
+      mono:'"Courier New",monospace',
+      handwriting:'"Segoe Script","Brush Script MT",Georgia,serif'
+    };
+    const patterns = {
+      plain:["단색","none","cover"],
+      sky:["초록 언덕","radial-gradient(ellipse 55% 37% at 12% 105%,#8fd266 99%,transparent 100%), radial-gradient(ellipse 75% 35% at 88% 102%,#b6e67f 99%,transparent 100%),linear-gradient(#81c6ff,#d2efff)","100% 100%"],
+      pink:["핑크 체크","linear-gradient(90deg,#ff92ad44 50%,transparent 50%),linear-gradient(#ff92ad44 50%,transparent 50%)","7% 10.94%"],
+      grid:["모눈종이","linear-gradient(90deg,#968a6324 1px,transparent 1px),linear-gradient(#968a6324 1px,transparent 1px)","5% 7.8125%"],
+      dot:["물방울","radial-gradient(#ffffffaa 13%,transparent 14%)","5% 7.8125%"],
+      night:["보랏빛 밤","radial-gradient(circle at 20% 25%,#fff 0.65%,transparent 1%),radial-gradient(circle at 84% 74%,#ffeaaa 0.85%,transparent 1.2%),linear-gradient(135deg,#7761bc,#332961)","19% 28%,27% 33%,100% 100%"],
+      mint:["민트 줄무늬","linear-gradient(90deg,#a8dec855 50%,transparent 50%)","6% 100%"]
+    };
+    const titles = ["초록빛 하늘","체리 다이어리","나의 플레이리스트","토끼의 자기소개","달빛 편지","민트빛 고양이"];
+    function blankPage() {
+      return {id:uid(),name:"제목 없는 페이지",color:"#ffffff",pattern:"plain",bg:"",items:[],public:false,allow:true,updated:Date.now()};
+    }
+    // art는 스티커, words는 글자 상자를 지정한 위치에 추가하는 함수입니다.
+    function templatePage(index) {
+      const p = blankPage();
+      p.name = titles[index];
+      function art(value,x,y,w,angle=0) {
+        p.items.push({id:uid(),type:"sticker",value,x,y,w,angle});
+      }
+      function words(value,x,y,w,size,color,font="basic",angle=0) {
+        p.items.push({id:uid(),type:"text",value,x,y,w,size,color,font,angle,bold:true});
+      }
+      if (index===0) {
+        p.pattern="sky";
+        art("whitecloud",0,5,28);art("whitecloud",74,1,22);
+        art("whitecloud",65,42,13);art("flower",8,68,13,-14);art("flower",80,73,10,17);
+        words("My Little World",3,32,94,9.3,"#ffffff","round");
+        words("나의 작은 세상에 온 걸 환영해!",10,57,80,3.85,"#254870");
+      } else if (index===1) {
+        p.pattern="pink";p.color="#fff1f1";
+        art("paper",15,-4,70,-5);art("cherry",76,8,18,9);art("bow",7,57,21,-12);
+        words("Dear Diary",7,27,82,10.8,"#b43654","handwriting",-5);
+        words("오늘의 작은 행복을 기록해요",19,55,65,3.8,"#784849","serif",-5);
+      } else if (index===2) {
+        p.pattern="night";
+        art("spark",8,11,9);art("spark",45,66,7);art("vinyl",55,16,43,-10);
+        words("My\nPlaylist",3,23,52,9.7,"#fff5df","serif",-5);
+        art("note",39,9,12,20);
+      } else if (index===3) {
+        p.pattern="grid";p.color="#fff7de";
+        art("rabbit",4,15,40,-7);art("flowerPink",32,12,13,12);art("heart",84,10,11,15);
+        words("About Me",42,31,55,9.2,"#543929","handwriting",-3);
+        words("안녕, 나를 소개할게!",44,56,52,4.35,"#85435a");
+        art("spark",77,70,10,14);
+      } else if (index===4) {
+        p.pattern="night";
+        art("moon",34,9,31);art("spark",63,21,10);art("spark",23,41,8);
+        words("Good Night",10,63,80,8.2,"#fff3cc","serif");
+      } else {
+        p.color="#ebfff5";p.pattern="mint";
+        art("cat",34,8,32);art("heart",21,26,12,-12);art("heart",66,18,10,15);
+        words("우리 집 고양이",8,64,84,8.1,"#324839");
+      }
+      return p;
+    }
+    function templates(target,count) {
+      target.innerHTML="";
+      for(let i=0;i<count;i++) {
+        const button=document.createElement("button");
+        button.type="button";
+        button.setAttribute("aria-label",titles[i]);
+        button.className="template";
+        button.innerHTML=`<div class="thumb"></div><strong>${titles[i]}</strong>`;
+        button.onclick=()=>newPage(i);
+        target.append(button);
+        draw(button.firstChild,templatePage(i));
+      }
+    }
+    function allTemplates() {
+      dialog("템플릿 선택",'<div class="templates" id="allTemplates"></div>',null,null,true);
+      templates(byId("allTemplates"),titles.length);
+    }
+
+    // 공통 팝업과 파일 입출력
+    // 일부 미리보기에서는 폼 전송을 허용하지 않으므로 버튼으로 함수를 직접 호출합니다.
+    function dialog(title,html,label,action,wide=false) {
+      const fields=byId("fields");
+      const actions=byId("dialogActions");
+      const error=byId("error");
+      byId("modalTitle").textContent=title;
+      fields.innerHTML=html;
+      error.textContent="";
+      actions.replaceChildren();
+      actions.classList.remove("exit-options");
+      actions.hidden=!label;
+      modal.classList.toggle("wide",wide);
+      modal.onkeydown=null;
+      if(label && action) {
+        const cancel=document.createElement("button");
+        cancel.type="button";
+        cancel.className="btn keep";
+        cancel.textContent="취소";
+        cancel.onclick=closeDialog;
+        const apply=document.createElement("button");
+        apply.type="button";
+        apply.className="btn primary";
+        apply.textContent=label;
+        actions.append(cancel,apply);
+
+        apply.onclick=async()=>{
+          if(apply.disabled) return;
+          error.textContent="";
+          for(const field of fields.querySelectorAll("input,textarea,select")) {
+            if(field.disabled || field.closest("[hidden]")) continue;
+            const empty=field.required && !field.value.trim();
+            if(empty || !field.checkValidity()) {
+              const name=field.closest("label")?.firstChild?.textContent?.trim() || "필수 항목";
+              error.textContent=empty ? name+" 항목을 입력해 주세요." : name+" 항목의 형식을 확인해 주세요.";
+              field.focus();
+              return;
+            }
+          }
+          apply.disabled=true;
+          try {
+            const result=await action();
+            if(result!==false && apply.isConnected) closeDialog();
+          } catch(err) {
+            if(apply.isConnected) error.textContent=err.message||"다시 시도해 주세요.";
+          } finally {
+            apply.disabled=false;
+          }
+        };
+        // 한글을 조합 중이거나 여러 줄을 입력 중일 때는 Enter를 가로채지 않습니다.
+        modal.onkeydown=event=>{
+          if(event.key!=="Enter" || event.isComposing || event.keyCode===229) return;
+          const el=event.target;
+          const shortcut=el.tagName==="TEXTAREA" && (event.ctrlKey || event.metaKey);
+          if(shortcut || (el.tagName==="INPUT" && ["text","url","number"].includes(el.type))) {
+            event.preventDefault();
+            apply.click();
+          }
+        };
+      }
+      if(!modal.open) modal.showModal();
+      modal.scrollTop=0;
+    }
+    function closeDialog() {
+      if(modal.open) modal.close();
+    }
+    function message(text) {
+      clearTimeout(timer);
+      const box=byId("toast");
+      box.textContent=text;
+      box.hidden=false;
+      timer=setTimeout(()=>box.hidden=true,3000);
+    }
+    function field(label,id,value="",max=45) {
+      return `<label class="field">${label}<input id="${id}" value="${escapeHTML(value)}" maxlength="${max}" required></label>`;
+    }
+    function confirmAction(title,description,label,fn) {
+      dialog(title,`<p>${escapeHTML(description)}</p>`,label,fn);
+    }
+    function chooseFile(accept,handler) {
+      const input=byId("file");
+      input.accept=accept;
+      input.value="";
+      input.onchange=async()=>{
+        if(!input.files.length) return;
+        try {await handler(input.files[0])}
+        catch(err) {
+          if(modal.open) byId("error").textContent=err.message;
+          else message(err.message);
+        }
+      };
+      input.click();
+    }
+    function download(name,content,type="application/json") {
+      const url=URL.createObjectURL(new Blob([content],{type}));
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=name.replace(/[\\/:*?"<>|]/g,"_");
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),15000);
+    }
+    // Flask 서버에서 내려받는 제출용 파일에는 이 줄에 서버 주소가 자동으로 들어갑니다.
+    const FLASK_SERVER = "https://coffeeanywhere.pythonanywhere.com";
+    const localServer=["127.0.0.1","localhost"].includes(location.hostname) && location.protocol==="http:";
+    const apiRoot=localServer ? location.origin : FLASK_SERVER;
+    const online=!!apiRoot && location.protocol!=="file:";
+    const keyPrefix="mongle.class."+apiRoot+location.pathname.replace(/index\.html$/,"");
+    const tokenKey=keyPrefix+".access";
+    const verifierKey=keyPrefix+".verifier";
+    let token="", student="", syncing=false, galleryVisit=false;
+    const accountLabel=byId("accountLabel");
+
+    // 공개된 HTML에는 비밀번호와 서버의 비밀 키가 들어가지 않습니다.
+    async function api(path,data,authenticated=true) {
+      const headers={};
+      const options={headers,cache:"no-store",credentials:"omit"};
+      if(authenticated && token) headers.Authorization="Bearer "+token;
+      if(data!==undefined) {
+        headers["Content-Type"]="application/json";
+        options.method="POST";
+        options.body=JSON.stringify(data);
+      }
+      let response;
+      try {response=await fetch(apiRoot+"/api/"+path,options)}
+      catch {throw Error("발표 서버에 연결하지 못했어요. 인터넷과 서버 주소를 확인해 주세요.")}
+      let result;
+      try {result=await response.json()}
+      catch {throw Error("서버가 응답하지 않아요. 잠시 뒤 다시 시도해 주세요.")}
+      if(!response.ok) {
+        if(response.status===401 && authenticated) {
+          token="";ready=false;
+          sessionStorage.removeItem(tokenKey);
+          accountLabel.textContent="로그인";
+        }
+        throw Error(result.error||"요청을 처리하지 못했어요.");
+      }
+      return result;
+    }
+
+    // 가입과 로그인은 Flask의 전용 화면에서 합니다. 돌아오면 같은 탭에서만 일회용 코드를 교환합니다.
+    async function login(mode) {
+      try {
+        const info=await api("health",undefined,false);
+        const here=new URL(location.href);
+        const destination=new URL(info.pages);
+        if(destination.origin!==here.origin ||
+           destination.pathname!==here.pathname.replace(/index\.html$/,"")) {
+          throw Error("서버에 설정된 Pages 주소와 현재 주소가 달라요. 발표자에게 확인해 주세요.");
+        }
+        const verifier=uid()+uid();
+        sessionStorage.setItem(verifierKey,verifier);
+        const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
+        const challenge=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+        location.assign(apiRoot+"/account?mode="+mode+"&challenge="+challenge);
+      } catch(err) {
+        const help=err.name==="SecurityError"?"일반 브라우저 탭에서 열어 주세요.":err.message;
+        if(modal.open) byId("error").textContent=help;
+        else message(help);
+      }
+    }
+    function loginDialog() {
+      dialog("몽글페이지 시작하기",`
+        <p>별명으로 가입하면 내가 만든 페이지를 다시 열고 친구들과 공유할 수 있어요.</p>
+        <button class="btn primary" type="button" onclick="login('register')">처음이에요 · 회원가입</button>
+        <button class="btn" type="button" onclick="login('login')">내 계정으로 로그인</button>
+        <p class="muted">GitHub나 ChatGPT 계정은 필요 없어요. 다른 사이트에서 쓰는 비밀번호는 피하세요.</p>`);
+    }
+    async function logout() {
+      try {await api("logout",{})}
+      catch(error) {if(token) {byId("error").textContent=error.message;return}}
+      sessionStorage.removeItem(tokenKey);
+      location.replace(location.href.split("#")[0]);
+      location.reload();
+    }
+    function mustLogin() {
+      if(!online || (ready && token)) return false;
+      if(token) {
+        dialog("계정 연결 확인",`<p>저장된 페이지를 불러오지 못했어요. 서버 연결을 확인한 후 다시 시도해 주세요.</p>
+          <button class="btn primary" onclick="location.reload()">다시 연결</button>`);
+      } else loginDialog();
+      return true;
+    }
+    function profile() {
+      if(!online) return localProfile();
+      if(mustLogin()) return;
+      dialog("내 계정",`
+        <div class="row"><svg width="56" height="55" aria-hidden="true"><use href="#rabbit"/></svg>
+        <div><strong>${escapeHTML(student)}</strong><p class="muted">내 페이지 ${pages.length}개 · 받은 메모 ${memos.length}개</p></div></div>
+        <p class="notice">페이지와 방명록이 이 계정에 저장돼요. 다른 기기에서도 같은 별명과 비밀번호로 로그인할 수 있어요.</p>
+        <button type="button" class="btn" onclick="backup()">${icon("save")} 내 자료 백업</button>
+        <button type="button" class="btn" onclick="loadBackup()">${icon("upload")} 백업 불러오기</button>
+        <button type="button" class="btn danger" onclick="logout()">로그아웃</button>
+        <p class="muted">공용 컴퓨터에서는 사용 후 로그아웃하세요. 탭을 닫거나 8시간이 지나면 다시 로그인이 필요해요.</p>`);
+    }
+    async function connect() {
+      token=sessionStorage.getItem(tokenKey)||"";
+      if(location.hash.startsWith("#login=")) {
+        const code=location.hash.slice(7);
+        history.replaceState(null,"",location.pathname+location.search);
+        const verifier=sessionStorage.getItem(verifierKey);
+        sessionStorage.removeItem(verifierKey);
+        if(!verifier) throw Error("로그인을 시작한 탭에서 다시 시도해 주세요.");
+        const auth=await api("exchange",{code,verifier},false);
+        token=auth.token;
+        sessionStorage.setItem(tokenKey,token);
+      }
+      if(token) await readState();
+    }
+    async function readState() {
+      if(!online) return readLocalState();
+      if(!token) return;
+      const data=await api("state");
+      if(syncing || (ready && data.version<version)) return;
+      pages=data.pages.map(cleanPage);
+      memos=data.memos.map(cleanMemo);
+      nickname=student=data.nickname;
+      version=data.version;
+      ready=true;
+      accountLabel.textContent=student;
+      byId("accountButton").title=student+" · 내 계정";
+    }
+    // 새로 만든 항목과 수정된 항목, 삭제된 항목의 번호만 서버로 보냅니다.
+    function differences(previous,next) {
+      const old=new Map(previous.map(row=>[row.id,row]));
+      const current=new Set(next.map(row=>row.id));
+      return {
+        changed:next.filter(row=>old.get(row.id)!==row),
+        removed:previous.filter(row=>!current.has(row.id)).map(row=>row.id)
+      };
+    }
+    async function writeState(newPages=pages,newMemos=memos,newName=nickname) {
+      if(!online) return writeLocalState(newPages,newMemos,newName);
+      if(!token || !ready) throw Error("로그인이 필요해요. 작성 중인 내용은 파일로 백업할 수 있어요.");
+      if(syncing) throw Error("저장 중이에요. 잠시 후 다시 눌러 주세요.");
+      const p=differences(pages,newPages), m=differences(memos,newMemos);
+      syncing=true;
+      try {
+        const result=await api("state",{version,pages:p.changed,removedPages:p.removed,
+          memos:m.changed,removedMemos:m.removed});
+        pages=newPages;
+        memos=newMemos;
+        version=result.version;
+      } finally {syncing=false}
+    }
+
+    async function showGallery() {
+      const list=byId("galleryList");
+      list.innerHTML='<p class="muted">공개된 페이지를 불러오는 중이에요.</p>';
+      try {
+        const data=await api("gallery");
+        list.replaceChildren();
+        if(!data.pages.length) {
+          list.innerHTML=empty("folderArt","아직 공개된 페이지가 없어요","페이지를 만들고 공유를 누르면 여기에 나타나요.",'<button class="btn primary" onclick="newPage()">페이지 만들기</button>');
+          return;
+        }
+        data.pages.forEach((page,index)=>{
+          const button=document.createElement("button");
+          button.type="button";
+          button.className="galleryItem";
+          const art=["cloud","rabbit","heart","spark"][index%4];
+          button.innerHTML=`<svg width="48" height="48" aria-hidden="true"><use href="#${art}"/></svg>
+            <span class="grow"><strong>${escapeHTML(page.title)}</strong><small>${escapeHTML(page.nickname)} · ${dateText(page.changed)}</small></span>${icon("eye")}`;
+          button.onclick=async()=>{
+            try {
+              const info=await api("visit/"+page.id,undefined,false);
+              external=true;galleryVisit=true;
+              preview(cleanPage(info.page),"gallery",info.memos.map(cleanMemo));
+            } catch(error) {message(error.message)}
+          };
+          list.append(button);
+        });
+      } catch(err) {list.textContent=err.message}
+    }
+    function backFromVisit() {
+      if(galleryVisit) {
+        external=false;galleryVisit=false;
+        document.title="몽글페이지 · 나만의 웹페이지 공간";
+        go("gallery");
+      } else {
+        location.replace(location.href.split("#")[0]);
+      }
+    }
+    function pendingBackup() {
+      const copy={...draft,public:false};
+      download("편집중_페이지.json",JSON.stringify({format:"mongle1",pages:[copy],memos:[]}));
+    }
+    function saveError(err) {
+      const html=`<p class="error" role="alert">${escapeHTML(err.message)}</p>
+          <p class="muted">작업을 잃지 않으려면 현재 페이지를 내려받으세요. 나중에 페이지 관리에서 불러올 수 있어요.</p>
+          <button class="btn" type="button" onclick="pendingBackup()">현재 페이지 백업</button>`;
+      if(modal.open) {
+        byId("error").innerHTML=html;
+      } else {
+        dialog("저장을 완료하지 못했어요",html+'<button class="btn primary" type="button" onclick="closeDialog()">계속 편집</button>');
+      }
+    }
+
+
+    function localProfile() {
+      dialog("내 프로필",field("방명록에서 사용할 이름","myName",nickname,20)+`
+        <div class="notice">${temporary?"이 창에만 임시 보관 중입니다. 창을 닫기 전에 백업 파일을 저장하세요.":"페이지와 메모는 이 브라우저에 저장됩니다. 다른 기기로 옮길 때는 백업 파일을 사용하세요."}</div>
+        <button class="btn" type="button" onclick="backup()">${icon("save")}전체 백업 파일 저장</button>
+        <button class="btn" type="button" onclick="loadBackup()">${icon("upload")}백업 파일 불러오기</button>`,
+        "저장",async()=>{
+          const name=byId("myName").value.trim();
+          if(!name) throw Error("이름을 입력해 주세요.");
+          await writeState(pages,memos,name);
+          message("프로필을 저장했어요.");
+        });
+    }
+    function backup() {
+      download("몽글페이지_백업.json",JSON.stringify({format:"mongle1",pages,memos,nickname}));
+    }
+
+    // 브라우저의 IndexedDB에 저장합니다. 사용할 수 없을 때는 localStorage를 사용합니다.
+    let db=null;
+    function openDB() {
+      return new Promise((resolve,reject)=>{
+        const request=indexedDB.open(storageKey,1);
+        request.onupgradeneeded=()=>request.result.createObjectStore("data");
+        request.onerror=()=>reject(request.error);
+        request.onsuccess=()=>resolve(request.result);
+      });
+    }
+
+    // 여러 탭을 사용할 때, 이번에 바꾼 항목만 최신 목록에 적용합니다.
+    function mergeRows(before,after,latest) {
+      const original=new Map(before.map(item=>[item.id,item]));
+      const edited=new Map(after.map(item=>[item.id,item]));
+      const rows=new Map(latest.map(item=>[item.id,item]));
+      for(const id of original.keys()) if(!edited.has(id)) rows.delete(id);
+      for(const [id,item] of edited) if(original.get(id)!==item) rows.set(id,item);
+      return [...rows.values()];
+    }
+    function mergeState(data,latest) {
+      if(latest && latest.version!==version) {
+        data.pages=mergeRows(pages,data.pages,latest.pages);
+        data.memos=mergeRows(memos,data.memos,latest.memos).filter(m=>data.pages.some(p=>p.id===m.page));
+        if(nickname===data.nickname) data.nickname=latest.nickname;
+      }
+      return data;
+    }
+    function dbAccess(value) {
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction("data",value?"readwrite":"readonly");
+        const store=tx.objectStore("data");
+        const request=store.get("state");
+        request.onsuccess=()=>{
+          if(value) store.put(mergeState(value,request.result),"state");
+        };
+        tx.oncomplete=()=>resolve(value||request.result);
+        tx.onabort=()=>reject(tx.error);
+        tx.onerror=()=>reject(tx.error);
+      });
+    }
+    let version="", ready=false, fallback=false;
+    async function readLocalState() {
+      if(temporary) return;
+      let state;
+      if(!db && !fallback) {
+        try {db=await openDB()} catch(e) {fallback=true}
+      }
+      if(db) state=await dbAccess();
+      else {
+        try {
+          const raw=localStorage.getItem(storageKey);
+          const probe=storageKey+".test."+uid();
+          localStorage.setItem(probe,"1");
+          localStorage.removeItem(probe);
+          state=JSON.parse(raw||"null");
+        } catch(error) {
+          if(error.name!=="SecurityError" && error.name!=="NotAllowedError") throw error;
+          // 제한된 파일 미리보기에서도 이 창을 열어 둔 동안 편집을 이어갈 수 있습니다.
+          temporary=true;
+          ready=true;
+          byId("saveMode").hidden=false;
+          return;
+        }
+      }
+      pages=state?.pages||[];
+      memos=state?.memos||[];
+      nickname=state?.nickname||"몽글이";
+      version=state?.version||"";
+      ready=true;
+    }
+    async function writeLocalState(newPages=pages,newMemos=memos,newName=nickname) {
+      if(!ready) throw Error("저장소에 연결할 수 없어요. 브라우저의 저장 권한을 확인해 주세요.");
+      if(temporary) {
+        pages=newPages;
+        memos=newMemos;
+        nickname=newName;
+        return;
+      }
+      const data={pages:newPages,memos:newMemos,nickname:newName,version};
+      data.version=uid();
+      try {
+        if(db) await dbAccess(data);
+        else {
+          mergeState(data,JSON.parse(localStorage.getItem(storageKey)||"null"));
+          localStorage.setItem(storageKey,JSON.stringify(data));
+        }
+        newPages=data.pages;
+        newMemos=data.memos;
+        newName=data.nickname;
+      } catch(e) {throw Error("저장 공간이 부족해요. 백업한 후 용량을 확인해 주세요.")}
+      version=data.version;
+      pages=newPages;
+      memos=newMemos;
+      nickname=newName;
+    }
+    function loadBackup() {
+      chooseFile(".json,application/json",async file=>{
+        const data=JSON.parse(await file.text());
+        if(data.format!=="mongle1" || !Array.isArray(data.pages) || !Array.isArray(data.memos)) throw Error("몽글페이지 백업 파일을 선택해 주세요.");
+        const restored=data.pages.map(cleanPage);
+        const ids=new Map(restored.map(p=>[p.id,uid()]));
+        const notes=data.memos.filter(m=>ids.has(m.page)).map(cleanMemo);
+        confirmAction("백업 불러오기",`페이지 ${restored.length}개와 메모 ${notes.length}개를 새 사본으로 추가합니다. 불러온 페이지는 비공개로 시작해요.`,"불러오기",async()=>{
+          restored.forEach(p=>{p.id=ids.get(p.id);p.public=false});
+          notes.forEach(m=>{m.page=ids.get(m.page);m.id=uid()});
+          await writeState(pages.concat(restored),memos.concat(notes));
+          pageFilter=0;go("manage");message("백업을 불러왔어요.");
+        });
+      });
+    }
+    // 외부 파일이나 링크에서는 허용한 종류의 데이터만 읽습니다.
+    function cleanPage(raw) {
+      if(!validId(raw.id)||!Array.isArray(raw.items)||raw.items.length>300) throw Error("페이지 형식을 확인해 주세요.");
+      const p=blankPage();
+      p.id=raw.id;
+      p.name=String(raw.name||p.name).slice(0,45);
+      p.updated=Number(raw.updated)||Date.now();
+      p.public=raw.public===true;
+      p.allow=raw.allow!==false;
+      p.color=hex(raw.color);
+      p.pattern=Object.hasOwn(patterns,raw.pattern)?raw.pattern:"plain";
+      if(isImage(raw.bg)) p.bg=raw.bg;
+      for(const item of raw.items.slice(0,300)) {
+        const type=item.type;
+        if(!["text","image","sticker","clock","date","count","link"].includes(type)) continue;
+        if(type==="image"&&!isImage(item.value)) continue;
+        if(type==="sticker"&&!Object.hasOwn(stickers,item.value)) continue;
+        const e={id:uid(),type,value:String(item.value||""),x:clamp(item.x,-20,99),y:clamp(item.y,-20,99),
+          w:clamp(item.w,3,100),angle:clamp(item.angle,-180,180),size:clamp(item.size,1,16),color:hex(item.color),
+          font:Object.hasOwn(fonts,item.font)?item.font:"basic",bold:!!item.bold,
+          url:safeURL(String(item.url||"")),day:String(item.day||"").slice(0,10)};
+        if(type!=="image") e.value=e.value.slice(0,500);
+        p.items.push(e);
+      }
+      return p;
+    }
+    const noteColors=["#fff1a9","#ffd2e3","#ded4ff","#cbf3d8","#cbe9ff"];
+    // 파일을 불러올 때 메모의 글자 수와 표시할 좌표를 확인합니다.
+    function cleanMemo(m) {
+      if(!validId(m.id)||!validId(m.page)||!m.text) throw Error("메모를 확인해 주세요.");
+      return {id:m.id,page:m.page,text:String(m.text).slice(0,120),author:String(m.author||"익명").slice(0,20),
+        color:noteColors.includes(m.color)?m.color:noteColors[0],status:["open","hidden"].includes(m.status)?m.status:"wait",
+        x:clamp(m.x,0,76),y:clamp(m.y,0,65),created:Number(m.created)||Date.now()};
+    }
+
+
+    // 화면 전환과 페이지 그리기. 위치는 너비와 높이에 대한 비율로 저장합니다.
+    function go(target) {
+      if(["book","manage","gallery"].includes(target) && mustLogin()) return;
+      closeDialog();
+      byId("toast").hidden=true;
+      screen=target;
+      ["home","book","manage","gallery","editor","preview"].forEach(key=>byId(key).hidden=target!==key);
+      byId("header").hidden=["editor","preview"].includes(target);
+      document.querySelectorAll(".nav-btn").forEach(btn=>{
+        btn.classList.toggle("active",btn.dataset.view===target);
+      });
+      if(target==="gallery") showGallery();
+      if(target==="manage") renderPages();
+      if(target==="book") {
+        renderBook();
+        if(ready) refreshBook();
+      }
+      window.scrollTo(0,0);
+    }
+    function background(area,p) {
+      const pattern=patterns[p.pattern]||patterns.plain;
+      area.style.backgroundColor=p.color;
+      area.style.backgroundImage=p.bg?'url("'+p.bg+'")':pattern[1];
+      area.style.backgroundSize=p.bg?"cover":pattern[2];
+    }
+    function widgetText(item) {
+      const now=new Date();
+      if(item.type==="clock") return now.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+      if(item.type==="date") return dateText(now);
+      if(item.type==="count") {
+        const days=Math.round((new Date(item.day+"T00:00:00")-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+        return item.value+"  "+(days===0?"D-Day":days>0?"D-"+days:"D+"+(-days));
+      }
+      return item.value;
+    }
+    function position(node,item) {
+      node.style.left=item.x+"%";
+      node.style.top=item.y+"%";
+      node.style.width=item.w+"%";
+      node.style.transform="rotate("+(item.angle||0)+"deg)";
+    }
+    // 같은 그리기 함수를 편집 화면, 미리보기, 관리 목록에서 함께 사용합니다.
+    function draw(area,p,notes=[],edit=false) {
+      area.replaceChildren();
+      background(area,p);
+      for(const item of p.items) {
+        const node=document.createElement("div");
+        node.className="element";
+        node.dataset.id=item.id;
+        position(node,item);
+        if(item.type==="text") {
+          node.textContent=item.value;
+          node.style.color=item.color;
+          node.style.fontFamily=fonts[item.font]||fonts.basic;
+          node.style.fontWeight=item.bold?"800":"400";
+          node.style.fontSize=item.size+"cqw";
+          node.style.letterSpacing="-0.035em";
+          if(item.font==="handwriting") node.style.fontStyle="italic";
+          if(item.color==="#ffffff") node.style.textShadow="0 .4cqw .1cqw #3566a8";
+        } else if(item.type==="sticker") {
+          node.innerHTML=stickerSVG(item.value);
+        } else if(item.type==="image") {
+          const img=new Image();
+          img.alt="추가한 이미지";
+          img.src=item.value;
+          node.append(img);
+        } else {
+          const link=item.type==="link"&&item.url&&area===byId("previewStage");
+          const widget=document.createElement(link?"a":"div");
+          widget.className="widget";
+          widget.style.fontSize=clamp(item.w*0.1,1.7,9)+"cqw";
+          if(link) {widget.href=item.url;widget.target="_blank";widget.rel="noopener noreferrer"}
+          widget.style.color=item.color;
+          widget.textContent=widgetText(item);
+          if(item.type==="clock") widget.classList.add("clock");
+          node.append(widget);
+        }
+        if(edit) {
+          node.tabIndex=0;
+          node.setAttribute("role","button");
+          node.setAttribute("aria-label",item.type==="image"?"이미지":item.type==="sticker"?stickers[item.value][0]:item.value||"위젯");
+          node.onpointerdown=e=>startMove(e,node,item);
+          node.ondblclick=()=>editSelected();
+          node.onfocus=()=>select(item.id);
+        }
+        area.append(node);
+      }
+      for(const m of notes) {
+        if(m.page!==p.id || m.status!=="open") continue;
+        const note=memoNode(m);
+        if(area===byId("previewStage")) {
+          note.tabIndex=0;
+          note.setAttribute("role","button");
+          note.title="메모 크게 보기";
+          note.onclick=()=>dialog(m.author+" 님의 메모",`<div class="note-detail" style="background:${hex(m.color)}">${escapeHTML(m.text)}</div>`);
+          note.onkeydown=event=>{if(event.key==="Enter"||event.key===" ") note.click()};
+        }
+        area.append(note);
+      }
+    }
+    setInterval(()=>{
+      document.querySelectorAll(".clock").forEach(el=>el.textContent=widgetText({type:"clock"}));
+    },1000);
+    function memoNode(m) {
+      const note=document.createElement("div");
+      note.className="element sticky";
+      note.dataset.id=m.id;
+      note.style.background=m.color;
+      position(note,{x:m.x,y:m.y,w:23,angle:-2});
+      note.innerHTML=`<div>${escapeHTML(m.text)}</div><b>${escapeHTML(m.author)}</b>`;
+      return note;
+    }
+
+    // 편집 시작, 저장, 취소
+    // 번호를 전달하지 않으면 흰 바탕의 새 페이지가 열립니다.
+    function newPage(index) {
+      if(mustLogin()) return;
+      editPage(Number.isInteger(index)?templatePage(index):blankPage());
+      changed=Number.isInteger(index);
+      if(changed) originalDraft=null;
+    }
+    function editPage(p) {
+      if(mustLogin()) return;
+      draft=clone(p);
+      originalDraft=snapshot();
+      writingTitle=false;
+      selected=null;
+      changed=false;
+      past=[];future=[];
+      beforeEdit=screen==="manage"?"manage":"home";
+      go("editor");
+      renderEditor();
+    }
+    function renderEditor() {
+      byId("pageName").value=draft.name;
+      draw(canvas,draft,[],true);
+      select(selected);
+      historyButtons();
+    }
+    // 실행 취소로 원래 모습이 되면 저장 여부를 다시 묻지 않습니다.
+    function hasChanges() {
+      if(!changed || !draft) return false;
+      if(!originalDraft) return true;
+      if(draft.name!==originalDraft.name || draft.bg!==originalDraft.bg ||
+         draft.color!==originalDraft.color || draft.pattern!==originalDraft.pattern ||
+         draft.items.length!==originalDraft.items.length) return true;
+      return draft.items.some((item,i)=>{
+        const old=originalDraft.items[i];
+        return Object.keys(item).length!==Object.keys(old).length ||
+          Object.keys(item).some(key=>item[key]!==old[key]);
+      });
+    }
+    function finishEditing() {
+      const target=beforeEdit==="manage" ? "manage" : "home";
+      changed=false;
+      selected=null;
+      past=[];future=[];
+      go(target);
+      canvas.replaceChildren();
+      byId("inspector").replaceChildren();
+      originalDraft=null;
+      draft=null;
+    }
+    function leaveEditor() {
+      renamePage();
+      if(!hasChanges()) return finishEditing();
+      const warning=temporary ?
+        '<p class="notice">이 창에 임시 저장됩니다. 새로고침하거나 창을 닫으면 내용이 사라져요.</p>' : "";
+      dialog("편집을 마칠까요?",'<p>저장하지 않은 변경 사항이 있어요.</p>'+warning,
+        temporary?"임시 저장하고 나가기":"저장하고 나가기",async()=>{
+          const editing=draft;
+          if(!await saveDraft(false)) return false;
+          if(draft!==editing || !modal.open || !discard.isConnected) return false;
+          finishEditing();
+          message(temporary?"이 창에 임시 저장했어요.":"페이지를 저장했어요.");
+        });
+      const actions=byId("dialogActions");
+      actions.classList.add("exit-options");
+      actions.querySelector(".keep").textContent="계속 편집";
+      const discard=document.createElement("button");
+      discard.type="button";
+      discard.textContent="저장하지 않고 나가기";
+      discard.className="btn danger";
+      discard.onclick=finishEditing;
+      actions.append(discard);
+    }
+    let writingTitle=false;
+    function editTitle() {
+      if(!writingTitle) remember();
+      writingTitle=true;
+      draft.name=byId("pageName").value;
+    }
+    function renamePage() {
+      writingTitle=false;
+      const name=byId("pageName").value.trim()||"제목 없는 페이지";
+      byId("pageName").value=name;
+      if(name===draft.name) return;
+      remember();
+      draft.name=name;
+    }
+    async function saveDraft(show=true) {
+      renamePage();
+      const p=clone(draft);
+      p.updated=Date.now();
+      const editing=draft;
+      try {
+        await writeState([p,...pages.filter(row=>row.id!==p.id)]);
+        if(draft!==editing) return false;
+        originalDraft=p;
+        changed=true;
+        changed=hasChanges();
+        if(show) message(temporary?"이 창에만 임시 저장했어요. 새로고침하면 사라집니다.":"페이지를 저장했어요.");
+        return true;
+      } catch(err) {
+        if(online) saveError(err);
+        else if(modal.open) byId("error").textContent=err.message;
+        else message(err.message);
+        return false;
+      }
+    }
+    async function shareDraft() {
+      if(await saveDraft(false)) sharePage(draft.id);
+    }
+    function historyButtons() {
+      byId("undo").disabled=!past.length;
+      byId("redo").disabled=!future.length;
+    }
+    // 그림의 긴 데이터는 그대로 두고, 요소의 속성만 복사합니다.
+    function snapshot() {
+      return {...draft,items:draft.items.map(item=>({...item}))};
+    }
+    // 실행 취소를 위해 바꾸기 전의 페이지를 최대 40개까지 보관합니다.
+    function remember(old=snapshot()) {
+      past.push(old);
+      if(past.length>40) past.shift();
+      future=[];
+      changed=true;
+      historyButtons();
+    }
+    function undo() {
+      if(!past.length) return;
+      future.push(snapshot());draft=past.pop();changed=true;renderEditor();
+    }
+    function redo() {
+      if(!future.length) return;
+      past.push(snapshot());draft=future.pop();changed=true;renderEditor();
+    }
+    function current() {return draft.items.find(item=>item.id===selected)}
+    // 선택한 요소 아래에 크기, 회전, 복제, 삭제 도구를 보여 줍니다.
+    function select(id) {
+      selected=id;
+      for(const el of canvas.children) el.classList.toggle("chosen",el.dataset.id===id);
+      const item=current(), panel=byId("inspector");
+      panel.hidden=!item;
+      if(!item) return;
+      panel.innerHTML=`<button class="btn" onclick="editSelected()">${icon("edit")}수정</button>
+        <label class="row muted">크기<input aria-label="요소 크기" id="size" type="range" min="4" max="100" value="${item.w}"></label>
+        <label class="row muted">회전<input aria-label="회전 각도" id="angle" type="range" min="-180" max="180" value="${item.angle||0}"></label>
+        <button class="btn" onclick="front()">맨 앞으로</button>
+        <button class="btn" onclick="duplicate()">복제</button>
+        <button class="btn danger" onclick="removeItem()">삭제</button>`;
+      for(const key of ["size","angle"]) {
+        const input=byId(key);
+        let original;
+        input.oninput=()=>{
+          if(!original) {original=snapshot();remember(original)}
+          const node=canvas.querySelector(".chosen");
+          if(key==="size") {
+            const old=original.items.find(el=>el.id===id);
+            item.w=Number(input.value);
+            if(item.type==="text") {
+              item.size=clamp(old.size*item.w/old.w,1,16);
+              node.style.fontSize=item.size+"cqw";
+            }
+          } else item.angle=Number(input.value);
+          if(node.querySelector(".widget")) node.firstChild.style.fontSize=clamp(item.w*0.1,1.7,9)+"cqw";
+          position(node,item);
+          keepInside(node,item,canvas);
+        };
+        input.onchange=()=>original=null;
+      }
+    }
+    function keepInside(node,item,area) {
+      item.x=clamp(item.x,0,Math.max(0,100-item.w));
+      item.y=clamp(item.y,0,Math.max(0,100-node.offsetHeight/area.clientHeight*100));
+      position(node,item);
+    }
+    canvas.onpointerdown=e=>{if(e.target===canvas) select(null)};
+    // 포인터를 누른 위치로부터 이동 거리를 구해 가로와 세로의 백분율로 바꿉니다.
+    function startMove(event,node,item) {
+      if(event.button!==0) return;
+      const old=snapshot();
+      select(item.id);
+      const x=event.clientX,y=event.clientY,ox=item.x,oy=item.y;
+      let moved=false;
+      node.setPointerCapture(event.pointerId);
+      node.onpointermove=e=>{
+        const dx=e.clientX-x,dy=e.clientY-y;
+        if(!moved && Math.abs(dx)+Math.abs(dy)<3) return;
+        if(!moved) remember(old);
+        moved=true;
+        item.x=ox+100*dx/canvas.clientWidth;
+        item.y=oy+100*dy/canvas.clientHeight;
+        keepInside(node,item,canvas);
+      };
+      node.onlostpointercapture=()=>node.onpointermove=null;
+    }
+    // 새 글이나 위젯이 기존 요소에 가려지지 않도록 중앙 가까운 빈자리를 먼저 찾습니다.
+    function placeNewItem(node,item) {
+      const width=canvas.clientWidth, height=canvas.clientHeight;
+      if(!width || !height) return;
+      const w=node.offsetWidth, h=node.offsetHeight;
+      const others=[...canvas.children].filter(el=>el!==node);
+      if(!others.length) return;
+      const rect=canvas.getBoundingClientRect();
+      const boxes=others.map(el=>{
+        const box=el.getBoundingClientRect();
+        return {left:box.left-rect.left-8, top:box.top-rect.top-8,
+          right:box.right-rect.left+8, bottom:box.bottom-rect.top+8};
+      });
+      const cx=node.offsetLeft, cy=node.offsetTop;
+      let best=Infinity, left=cx, top=cy;
+      function check(x,y) {
+        x=clamp(x,0,Math.max(0,width-w));
+        y=clamp(y,0,Math.max(0,height-h));
+        const distance=(x-cx)**2+(y-cy)**2;
+        if(distance>=best) return;
+        if(boxes.some(b=>x<b.right && x+w>b.left && y<b.bottom && y+h>b.top)) return;
+        best=distance; left=x; top=y;
+      }
+      check(cx,cy);
+      if(best===0) return;
+      for(const box of boxes) {
+        check(cx,box.bottom);
+        check(cx,box.top-h);
+        check(box.right,cy);
+        check(box.left-w,cy);
+      }
+      if(best===Infinity) {
+        for(let i=0;i<=10;i++) for(let j=0;j<=10;j++) check((width-w)*i/10,(height-h)*j/10);
+      }
+      if(best===Infinity) {
+        left=cx+width*.035*(others.length%5);
+        top=cy+height*.06*(others.length%6);
+      }
+      item.x=100*left/width;
+      item.y=100*top/height;
+    }
+    function insert(item) {
+      if(draft.items.length>=300) {
+        const notice="한 페이지에 최대 300개까지 추가할 수 있어요.";
+        if(modal.open) {byId("error").textContent=notice;return false}
+        message(notice);return false;
+      }
+      remember();
+      const e={id:uid(),angle:0,x:(100-item.w)/2,y:27,...item};
+      draft.items.push(e);
+      selected=e.id;
+      renderEditor();
+      const node=canvas.querySelector(".chosen");
+      if(!item.id && !["sticker","image"].includes(e.type)) placeNewItem(node,e);
+      keepInside(node,e,canvas);
+      requestAnimationFrame(()=>{
+        if(!node.isConnected || screen!=="editor") return;
+        const box=node.getBoundingClientRect();
+        if(box.top<0 || box.bottom>window.innerHeight) node.scrollIntoView({block:"center"});
+      });
+    }
+    function updateItem(item,values) {
+      remember();Object.assign(item,values);renderEditor();
+      keepInside(canvas.querySelector(".chosen"),item,canvas);
+    }
+    function removeItem() {
+      if(!current()) return;
+      remember();draft.items=draft.items.filter(e=>e.id!==selected);selected=null;renderEditor();
+    }
+    function front() {
+      const item=current();remember();draft.items=draft.items.filter(e=>e!==item);draft.items.push(item);renderEditor();
+    }
+    function duplicate() {
+      const item=current();
+      insert({...item,id:uid(),x:item.x+3,y:item.y+4});
+    }
+    function editSelected() {
+      const item=current();
+      if(!item) return;
+      if(item.type==="text") textDialog(item);
+      else if(item.type==="image") imagePicker(item);
+      else if(item.type==="sticker") stickerDialog(item);
+      else widgetDialog(item);
+    }
+    document.addEventListener("keydown",event=>{
+      if(screen!=="editor"||modal.open||["INPUT","TEXTAREA","SELECT"].includes(event.target.tagName)) return;
+      const key=event.key;
+      if((event.metaKey||event.ctrlKey)&&key.toLowerCase()==="s") {event.preventDefault();saveDraft();return}
+      if((event.metaKey||event.ctrlKey)&&key.toLowerCase()==="z") {event.preventDefault();event.shiftKey?redo():undo();return}
+      if(key==="Escape") select(null);
+      const item=current();
+      if(!item) return;
+      if(key==="Delete"||key==="Backspace") {event.preventDefault();removeItem()}
+      if(key.startsWith("Arrow")) {
+        event.preventDefault();remember();
+        item.x+=(key==="ArrowRight"?1:key==="ArrowLeft"?-1:0);
+        item.y+=(key==="ArrowDown"?1:key==="ArrowUp"?-1:0);
+        keepInside(canvas.querySelector(".chosen"),item,canvas);
+      }
+    });
+    window.addEventListener("beforeunload",event=>{
+      if((screen==="editor" || (screen==="preview" && returnTo==="editor")) && hasChanges()) {
+        event.preventDefault();event.returnValue="";
+      }
+    });
+
+    // 도구 1. 텍스트 상자
+    function textDialog(item) {
+      const e=item||{value:"",size:5,font:"basic",color:"#302a36",bold:true};
+      dialog(item?"텍스트 수정":"텍스트 추가",`
+        <label class="field">내용<textarea id="words" maxlength="500" placeholder="하고 싶은 말을 적어 보세요." required>${escapeHTML(e.value)}</textarea></label>
+        <label class="field">글꼴<select id="font">
+          <option value="basic">고딕</option><option value="serif">명조</option><option value="round">둥근 글씨</option>
+          <option value="mono">타자기</option><option value="handwriting">기울임 손글씨</option>
+        </select></label>
+        <div class="row"><label class="field grow">글자 크기<input id="fontSize" type="range" min="1.5" max="15" step=".1" value="${e.size}"></label>
+        <label class="field">글자색<input id="textColor" type="color" value="${e.color}"></label></div>
+        <label class="row"><input type="checkbox" id="bold" ${e.bold?"checked":""}>굵게</label>`,
+        item?"수정":"추가",()=>{
+          const value=byId("words").value.trim();
+          if(!value) throw Error("내용을 입력해 주세요.");
+          const opts={type:"text",value,font:byId("font").value,color:byId("textColor").value,
+            size:Number(byId("fontSize").value),bold:byId("bold").checked};
+          if(item) updateItem(item,opts);
+          else return insert({...opts,w:Math.min(88,Math.max(30,Math.max(...value.split("\n").map(t=>t.length))*opts.size+6)),y:39});
+        });
+      byId("font").value=e.font;
+      byId("words").focus();
+    }
+
+    // 도구 2. GIF를 그대로 읽어 애니메이션이 재생되게 합니다.
+    function readImage(file) {
+      return new Promise((resolve,reject)=>{
+        const maxMB=online?2:10;
+        if(file.size>maxMB*1024*1024) return reject(Error(maxMB+"MB 이하의 이미지를 선택해 주세요."));
+        const reader=new FileReader();
+        reader.onerror=()=>reject(Error("파일을 읽지 못했어요."));
+        reader.onload=()=>{
+          if(!isImage(reader.result)) return reject(Error("PNG, JPG, GIF, WebP 파일을 선택해 주세요."));
+          const image=new Image();
+          image.onload=()=>resolve({value:reader.result,ratio:image.width/image.height});
+          image.onerror=()=>reject(Error("이미지 파일을 확인해 주세요."));
+          image.src=reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    const imageTypes="image/png,image/jpeg,image/gif,image/webp";
+    function imagePicker(item) {
+      chooseFile(imageTypes,async file=>{
+        const image=await readImage(file);
+        if(item) updateItem(item,{value:image.value});
+        else insert({type:"image",value:image.value,w:Math.min(39,30*image.ratio),y:23});
+      });
+    }
+    // 도구 3. 스티커
+    function stickerDialog(item) {
+      dialog(item?"스티커 변경":"스티커 추가",'<div class="stickers" id="stickers"></div>');
+      for(const key of Object.keys(stickers)) {
+        const b=document.createElement("button");
+        b.type="button";b.title=stickers[key][0];b.innerHTML=stickerSVG(key);
+        b.onclick=()=>{
+          if(item) updateItem(item,{value:key});
+          else insert({type:"sticker",value:key,w:21,y:31});
+          closeDialog();
+        };
+        byId("stickers").append(b);
+      }
+    }
+    // 도구 4. 배경색, 무늬, 사진
+    function chips(colors,chosen,callback) {
+      const row=byId("chips");
+      for(const color of colors) {
+        const b=document.createElement("button");
+        b.type="button";b.className="swatch";b.style.background=color;
+        b.setAttribute("aria-label",color);
+        b.classList.toggle("selected",color===chosen);
+        b.onclick=()=>{
+          row.querySelectorAll("button").forEach(btn=>btn.classList.remove("selected"));
+          b.classList.add("selected");callback(color);
+        };
+        row.append(b);
+      }
+    }
+    function backgroundDialog() {
+      let bg=draft.bg;
+      dialog("배경 변경",`<div class="thumb" id="sample" style="width:65%;margin:auto"></div>
+        <div id="chips" class="chips"></div>
+        <div class="row"><label class="field grow">배경 무늬<select id="pattern">${Object.keys(patterns).map(k=>`<option value="${k}">${patterns[k][0]}</option>`).join("")}</select></label>
+        <label class="field">직접 선택<input id="bgColor" type="color" value="${draft.color}"></label></div>
+        <button type="button" class="btn" id="bgFile">${icon("image")}배경 이미지/GIF 선택</button>`,
+        "적용",()=>{
+          remember();Object.assign(draft,settings());renderEditor();
+        });
+      byId("pattern").value=draft.pattern;
+      function settings() {return {bg,color:byId("bgColor").value,pattern:byId("pattern").value}}
+      function sample() {background(byId("sample"),settings())}
+      function solid(color) {
+        bg="";byId("bgColor").value=color;
+        if(["sky","night"].includes(byId("pattern").value)||color==="#ffffff") byId("pattern").value="plain";
+        sample();
+      }
+      chips(["#ffffff","#ffe1ec","#fff3bf","#d5f5e5","#dff1ff","#e6dcff","#303047"],draft.color,solid);
+      byId("bgColor").oninput=e=>solid(e.target.value);
+      byId("pattern").onchange=()=>{bg="";sample()};
+      byId("bgFile").onclick=()=>chooseFile(imageTypes,async file=>{
+        bg=(await readImage(file)).value;sample();
+      });
+      sample();
+    }
+    // 도구 5. 현재 시각, 날짜, 디데이, 웹사이트 링크
+    function widgetDialog(item) {
+      dialog(item?"위젯 수정":"위젯 추가",`
+        <label class="field">종류<select id="widget">
+          <option value="clock">디지털 시계</option><option value="date">오늘 날짜</option>
+          <option value="count">디데이</option><option value="link">링크 버튼</option>
+        </select></label>
+        <div id="widgetName">${field("표시할 이름","caption",item?.value||"",24)}</div>
+        <label id="dayField" class="field">목표 날짜<input type="date" id="day"></label>
+        <label id="urlField" class="field">이동할 주소<input type="url" placeholder="https://example.com" id="url"></label>
+        <label class="field">글자 및 테두리 색<input type="color" id="widgetColor" value="${item?.color||"#483c5b"}"></label>`,
+        item?"수정":"추가",()=>{
+          const type=byId("widget").value;
+          const opts={type,color:byId("widgetColor").value,value:byId("caption").value.trim(),url:type==="link"?safeURL(byId("url").value):"",day:byId("day").value};
+          if(type==="link"&&!opts.url) throw Error("http 또는 https로 시작하는 주소를 입력해 주세요.");
+          if(item) updateItem(item,opts); else return insert({...opts,w:30,y:42});
+        });
+      const select=byId("widget");
+      select.value=item?.type||"clock";
+      byId("url").value=item?.url||"";
+      byId("day").value=item?.day||"";
+      select.onchange=()=>{
+        const link=select.value==="link",count=select.value==="count";
+        byId("widgetName").hidden=!(count||link);
+        byId("caption").required=count||link;
+        byId("caption").disabled=!(count||link);
+        byId("dayField").hidden=!count;byId("day").disabled=!count;byId("day").required=count;
+        byId("urlField").hidden=!link;byId("url").disabled=!link;byId("url").required=link;
+      };
+      select.oninput=select.onchange;
+      select.onchange();
+    }
+
+
+    // 페이지 관리 목록
+    function stats(id,labels,counts) {
+      byId(id).innerHTML=labels.map((name,i)=>`<div class="stat"><span>${name}</span><strong>${counts[i]}</strong></div>`).join("");
+    }
+    function filters(id,labels,index,fn) {
+      const area=byId(id);area.replaceChildren();
+      labels.forEach((name,i)=>{
+        const b=document.createElement("button");
+        b.className="filter"+(i===index?" active":"");
+        b.textContent=name;
+        b.onclick=()=>fn(i);
+        area.append(b);
+      });
+    }
+    function empty(art,title,desc,buttons="") {
+      return `<div class="empty">${illustration(art)}<h3>${title}</h3><p class="muted">${desc}</p>${buttons}</div>`;
+    }
+    function pageById(id) {return pages.find(p=>p.id===id)}
+    // 마지막 수정일 기준으로 최근에 편집한 페이지부터 나열합니다.
+    function renderPages() {
+      const count=pages.filter(p=>p.public).length;
+      stats("pageStats",["전체 페이지","공개 페이지","비공개 페이지"],[pages.length,count,pages.length-count]);
+      filters("pageFilters",["전체","공개","비공개"],pageFilter,i=>{pageFilter=i;renderPages()});
+      const list=byId("pageList");
+      list.replaceChildren();
+      const sorted=pages.filter(p=>!pageFilter||p.public===(pageFilter===1)).sort((a,b)=>b.updated-a.updated);
+      if(!sorted.length) {
+        list.innerHTML=empty("folderArt",pageFilter?"이 조건에 맞는 페이지가 없어요":"아직 저장한 페이지가 없어요",
+          "새 페이지를 만들거나 백업 파일을 불러오세요.",'<button class="btn primary" onclick="newPage()">나만의 페이지 만들기</button>');
+      }
+      for(const p of sorted) {
+        const row=document.createElement("article");
+        row.className="entry";
+        row.innerHTML=`<button class="thumb" aria-label="페이지 미리보기"></button>
+          <div class="grow"><div class="row wrap"><h3>${escapeHTML(p.name)}</h3><span class="tag ${p.public?"open":""}">${p.public?"공개":"비공개"}</span></div>
+          <p class="muted">마지막 수정 · ${dateText(p.updated)} ${timeText(p.updated)}</p></div>
+          <div class="actions row wrap"><button class="btn">${icon("edit")}편집</button>
+          <button class="btn">${icon("eye")}미리보기</button>
+          <button class="btn">${icon("settings")}설정</button>
+          <button class="btn" aria-label="공유" title="공유">${icon("share")}</button></div>`;
+        const buttons=row.querySelectorAll("button");
+        buttons[0].onclick=buttons[2].onclick=()=>preview(p,"manage");
+        buttons[1].onclick=()=>editPage(p);
+        buttons[3].onclick=()=>settingsDialog(p.id);
+        buttons[4].onclick=()=>sharePage(p.id);
+        list.append(row);
+        draw(buttons[0],p,memos);
+      }
+    }
+    async function updatePage(id,patch) {
+      const updated={...pageById(id),...patch,updated:Date.now()};
+      await writeState(pages.map(p=>p.id===id?updated:p));
+      if(screen==="manage") renderPages();
+      if(draft?.id===id) {
+        draft.public=updated.public;draft.allow=updated.allow;
+        for(const old of past.concat(future)) {old.public=updated.public;old.allow=updated.allow}
+      }
+      if(viewed?.id===id) viewed=updated;
+    }
+    function settingsDialog(id) {
+      const p=pageById(id);
+      dialog("페이지 설정",field("페이지 이름","settingTitle",p.name)+`
+        <label class="row"><input type="checkbox" id="public" ${p.public?"checked":""}>링크로 페이지 공개</label>
+        <label class="row"><input type="checkbox" id="allow" ${p.allow?"checked":""}>방문자 메모 받기</label>
+        <p class="notice">${sharingHint()}</p>
+        <button class="btn" type="button" id="copyPage">${icon("copy")}페이지 복제</button>
+        <button class="btn danger" type="button" id="deletePage">${icon("trash")}페이지 삭제</button>`,
+        "설정 저장",async()=>{
+          const name=byId("settingTitle").value.trim();
+          if(!name) throw Error("페이지 이름을 입력해 주세요.");
+          await updatePage(id,{name,public:byId("public").checked,allow:byId("allow").checked});
+          message("설정을 저장했어요.");
+        });
+      byId("copyPage").onclick=async()=>{
+        const copy={...clone(p),id:uid(),name:p.name.slice(0,39)+" 사본",public:false,updated:Date.now()};
+        await writeState([copy,...pages]);pageFilter=0;go("manage");message("비공개 사본을 만들었어요.");
+      };
+      byId("deletePage").onclick=()=>confirmAction("페이지 삭제",`‘${p.name}’ 페이지와 여기에 남긴 메모를 모두 삭제할까요? 삭제한 내용은 복구할 수 없어요.`,"삭제",async()=>{
+        await writeState(pages.filter(q=>q.id!==id),memos.filter(m=>m.page!==id));
+        renderPages();message("페이지를 삭제했어요.");
+      });
+    }
+
+    // 미리보기와 링크 공유
+    const baseURL=location.href.split("#")[0];
+    function sharingHint() {
+      if(online) return "공개하면 갤러리에 별명과 페이지가 표시돼요. 링크를 가진 사람은 로그인 없이 방문할 수 있어요. 실명이나 연락처는 올리지 마세요.";
+      if(temporary) return "임시 저장 중에는 다른 창에서 테스트 링크를 열 수 없어요. 방문용 HTML을 저장해 주세요.";
+      return "이 파일의 링크는 같은 브라우저에서 테스트할 수 있어요. 다른 기기에는 방문용 HTML 파일을 보내세요. 파일로 보낸 사본에는 이후 변경 사항이 반영되지 않아요.";
+    }
+    function sharePage(id) {
+      const p=pageById(id);
+      if(!p.public) {
+        dialog("페이지 공유",`<p>‘${escapeHTML(p.name)}’ 페이지를 공개하고 링크를 만들까요?</p>
+          <p class="notice">${sharingHint()}</p><label class="row"><input id="shareAllow" type="checkbox" ${p.allow?"checked":""}>방문자 메모 받기</label>`,
+          "공개하고 링크 만들기",async()=>{
+            await updatePage(id,{public:true,allow:byId("shareAllow").checked});
+            sharePage(id);return false;
+          });
+        return;
+      }
+      const link=baseURL+"#visit="+id;
+      dialog("페이지 공유",`<label class="field">${online?"친구에게 보낼 링크":"이 브라우저용 테스트 링크"}<input id="shareLink" readonly value="${escapeHTML(link)}"></label>
+        <div class="row wrap"><button type="button" class="btn primary grow" id="copyLink">${icon("copy")}링크 복사</button>
+        <button type="button" class="btn grow" id="openVisit">${icon("eye")}방문 화면 열기</button></div>
+        <p class="notice">${sharingHint()}</p>
+        <button type="button" class="btn" id="downloadVisit">${icon("save")}방문용 HTML 저장</button>
+        <p class="muted">방문용 파일에서 작성한 메모는 방문자가 내려받아 보내면, 방명록의 ‘메모 가져오기’에서 받을 수 있어요.</p>
+        <button type="button" class="btn" id="makePrivate">비공개로 변경</button>`);
+      if(temporary) {
+        byId("shareLink").closest("label").hidden=true;
+        byId("copyLink").parentElement.hidden=true;
+      }
+      if(online) {
+        byId("downloadVisit").hidden=true;
+        byId("downloadVisit").nextElementSibling.hidden=true;
+      }
+      byId("copyLink").onclick=async()=>{
+        const input=byId("shareLink");
+        input.select();
+        try {await navigator.clipboard.writeText(link);byId("copyLink").textContent="복사 완료!"}
+        catch(e) {byId("copyLink").textContent=document.execCommand("copy")?"복사 완료!":"선택한 주소를 복사하세요"}
+      };
+      byId("openVisit").onclick=()=>window.open(link,"_blank","noopener");
+      byId("downloadVisit").onclick=()=>exportVisit(p);
+      byId("makePrivate").onclick=async()=>{
+        await updatePage(id,{public:false});
+        closeDialog();message("비공개로 변경했어요.");
+      };
+    }
+    // 사본에는 선택한 페이지와 공개 메모만 포함합니다.
+    function exportVisit(p) {
+      const data={page:p,memos:memos.filter(m=>m.page===p.id&&m.status==="open")};
+      const copy=document.documentElement.cloneNode(true);
+      for(const id of ["canvas","previewStage","memoList","pageList","fields","dialogActions","templateList","memoFilters","previewHead","visitorActions","inspector","pageStats","memoStats","pageFilters"]) {
+        copy.querySelector("#"+id).replaceChildren();
+      }
+      copy.querySelector("#modal").removeAttribute("open");
+      copy.querySelector("#error").textContent="";
+      copy.querySelector("#toast").textContent="";
+      copy.querySelector("#toast").hidden=true;
+      copy.querySelector("#packedPage").textContent=JSON.stringify(data).replaceAll("<","\\u003c");
+      copy.querySelector("title").textContent=p.name+" · 몽글페이지";
+      copy.querySelector("#header").hidden=true;
+      copy.querySelector("#saveMode").hidden=true;
+      for(const id of ["home","manage","book","editor"]) copy.querySelector("#"+id).hidden=true;
+      download(p.name+"_방문용.html","<!DOCTYPE html>\n"+copy.outerHTML,"text/html;charset=utf-8");
+    }
+    function previewDraft() {
+      renamePage();preview(draft,"editor");
+    }
+    function preview(p,from,notes=memos) {
+      viewed=p;returnTo=from;
+      go("preview");
+      const head=byId("previewHead");
+      head.innerHTML=`<h2 class="grow" style="white-space:normal">${escapeHTML(p.name)}</h2>`;
+      if(!external) {
+        head.insertAdjacentHTML("afterbegin",`<button class="btn" onclick="exitPreview()">${icon("close")}미리보기 닫기</button>`);
+        if(from!=="editor") head.insertAdjacentHTML("beforeend",`<button class="btn" onclick="sharePage(viewed.id)">${icon("share")}공유</button>`);
+      } else {
+        head.insertAdjacentHTML("afterbegin",'<svg class="logo" aria-hidden="true"><use href="#cloud"/></svg>');
+        if(!packed) head.insertAdjacentHTML("beforeend",`<button class="btn" onclick="backFromVisit()">${galleryVisit?"갤러리로":"홈으로"}</button>`);
+        document.title=p.name+" · 몽글페이지";
+      }
+      draw(byId("previewStage"),p,notes);
+      byId("visitorActions").innerHTML=p.allow?`<button class="btn primary" onclick="writeMemo()">${icon("mail")}메모 남기기</button>`:'<span class="muted">메모를 받지 않는 페이지예요.</span>';
+    }
+    function exitPreview() {
+      go(returnTo);
+      if(returnTo==="editor") renderEditor();
+    }
+    async function openVisitor(route) {
+      external=true;
+      go("preview");
+      let p,notes;
+      if(packed) {
+        const info=JSON.parse(byId("packedPage").textContent);
+        p=cleanPage(info.page);
+        notes=info.memos.map(cleanMemo);
+      } else if(online) {
+        if(!validId(route)) throw Error("공유 주소를 확인해 주세요.");
+        const info=await api("visit/"+route,undefined,false);
+        p=cleanPage(info.page);
+        notes=info.memos.map(cleanMemo);
+      } else {
+        await readState();
+        p=pageById(route);notes=memos;
+      }
+      if(!p?.public) throw Error("비공개이거나 이 브라우저에 저장되지 않은 페이지예요.");
+      preview(p,"visit",notes);
+    }
+
+    // 방명록 작성, 승인, 위치 이동, 숨기기, 삭제
+    // 방문용 사본은 메모를 파일로 내보내고, 원본 미리보기는 방명록에 바로 저장합니다.
+    function writeMemo() {
+      let color=noteColors[0];
+      dialog("메모 남기기",field("이름","author",external&&!galleryVisit?"익명":nickname,20)+`
+        <label class="field">메모 내용<textarea id="memoText" maxlength="120" placeholder="따뜻한 한마디를 남겨 보세요." required></textarea></label>
+        <span class="muted">메모 색상</span><div class="chips" id="chips"></div>
+        <p class="notice">${packed?"저장한 메모 파일을 페이지 주인에게 보내 주세요.":!external&&returnTo==="editor"&&!pageById(viewed.id)?"메모를 남기면 편집 중인 페이지도 함께 저장돼요.":"페이지 주인이 승인하면 메모가 공개돼요."}</p>`,
+        packed?"메모 파일 저장":"메모 남기기",async()=>{
+          const text=byId("memoText").value.trim();
+          if(!text) throw Error("메모 내용을 입력해 주세요.");
+          const m={id:uid(),page:viewed.id,author:byId("author").value.trim()||"익명",text,color,status:"wait",x:8+Math.random()*56,y:10+Math.random()*39,created:Date.now()};
+          if(packed) {
+            download("방명록_"+m.author+".json",JSON.stringify({format:"mongle-note",memo:m}));
+            message("내려받은 메모 파일을 페이지 주인에게 보내 주세요.");return;
+          }
+          if(external && online) {
+            await api("visit/"+m.page,{text:m.text,author:m.author,color:m.color},false);
+            message("방명록에 보냈어요. 페이지 주인이 승인하면 공개돼요.");
+            return;
+          }
+          if(external) {
+            await readState();
+            const p=pageById(m.page);
+            if(!p?.public||!p.allow) throw Error("이 페이지에서는 더 이상 메모를 받지 않아요.");
+          }
+          if(!external&&returnTo==="editor"&&!pageById(m.page)) {
+            if(!await saveDraft(false)) return false;
+          }
+          await writeState(pages,[m,...memos]);
+          message("메모를 남겼어요. 지금은 승인 대기 중이에요.");
+        });
+      chips(noteColors,color,c=>color=c);
+    }
+    function importMemo() {
+      chooseFile(".json,application/json",async file=>{
+        const data=JSON.parse(await file.text());
+        if(data.format!=="mongle-note") throw Error("방문자가 보낸 메모 파일을 선택해 주세요.");
+        const m=cleanMemo(data.memo);
+        if(!pageById(m.page)) throw Error("메모를 남긴 원본 페이지가 없어요.");
+        if(memos.some(note=>note.id===m.id)) throw Error("이미 가져온 메모예요.");
+        m.status="wait";m.created=Date.now();
+        await writeState(pages,[m,...memos]);
+        pageChoice="";memoFilter=0;renderBook();message("승인 대기 목록에 추가했어요.");
+      });
+    }
+    async function refreshBook() {
+      try {await readState();renderBook()}
+      catch(err) {message(err.message)}
+    }
+    // 메모를 날짜별로 묶고 가장 최근 메모부터 표시합니다.
+    function renderBook() {
+      const count=key=>memos.filter(m=>m.status===key).length;
+      stats("memoStats",["전체 메모","승인 대기","공개 메모"],[memos.length,count("wait"),count("open")]);
+      filters("memoFilters",["전체","승인 대기","공개","숨김"],memoFilter,i=>{memoFilter=i;renderBook()});
+      if(!pageById(pageChoice)) pageChoice="";
+      const select=document.createElement("select");
+      select.setAttribute("aria-label","페이지별로 보기");
+      select.style.cssText="font-size:.9rem;width:auto;max-width:100%;margin-left:auto;padding-block:8px";
+      select.add(new Option("모든 페이지",""));
+      pages.forEach(p=>select.add(new Option(p.name,p.id)));
+      select.value=pageChoice;
+      select.onchange=()=>{pageChoice=select.value;renderBook()};
+      if(pages.length) byId("memoFilters").append(select);
+      const list=byId("memoList");
+      list.replaceChildren();
+      const keys=["","wait","open","hidden"];
+      const filtered=memos.filter(m=>(!memoFilter||m.status===keys[memoFilter])&&(!pageChoice||pageChoice===m.page)).sort((a,b)=>b.created-a.created);
+      if(!filtered.length) {
+        list.innerHTML=empty("mailArt",memoFilter||pageChoice?"표시할 메모가 없어요":"아직 도착한 메모가 없어요",
+          "페이지 미리보기에서 직접 메모를 남겨 볼 수 있어요.",'<button class="btn primary" onclick="go(\'manage\')">페이지 관리</button>');
+        return;
+      }
+      let last="";
+      for(const m of filtered) {
+        const day=dateText(m.created);
+        if(last!==day) {
+          const date=document.createElement("h3");date.className="date-head";date.textContent=day;list.append(date);last=day;
+        }
+        const row=document.createElement("article");
+        row.className="entry";
+        row.innerHTML=`<div class="avatar" style="background:${hex(m.color)}">${icon("mail")}</div>
+          <div class="grow"><div class="row wrap"><h3>${escapeHTML(m.author)}</h3><span class="tag ${m.status}">${({wait:"승인 대기",open:"공개",hidden:"숨김"})[m.status]}</span></div>
+          <p class="memo-content">${escapeHTML(m.text)}</p>
+          <p class="muted">${escapeHTML(pageById(m.page)?.name||"")} · ${timeText(m.created)}</p></div>
+          <div class="row wrap actions"></div>`;
+        function action(title,fn,style="") {
+          const button=document.createElement("button");
+          button.className="btn "+style;button.textContent=title;button.onclick=fn;
+          row.lastElementChild.append(button);
+        }
+        if(m.status!=="open") action(m.status==="wait"?"승인":"다시 공개",()=>changeMemo(m,{status:"open"}),"primary");
+        action("위치 변경",()=>moveMemo(m));
+        if(m.status!=="hidden") action("숨기기",()=>changeMemo(m,{status:"hidden"}));
+        action("삭제",()=>confirmAction("메모 삭제","이 메모를 삭제할까요? 삭제한 메모는 복구할 수 없어요.","삭제",()=>changeMemo(m,null)),"danger");
+        list.append(row);
+      }
+    }
+    async function changeMemo(m,patch) {
+      try {
+        const next=patch?memos.map(old=>old.id===m.id?{...m,...patch}:old):memos.filter(old=>old.id!==m.id);
+        await writeState(pages,next);
+        renderBook();message(patch?"메모를 변경했어요.":"메모를 삭제했어요.");
+      } catch(e) {message(e.message);return false}
+    }
+    function moveMemo(m) {
+      const p=pageById(m.page),temp={...m};
+      dialog("메모 위치 변경",`<p class="muted">메모를 끌거나 페이지에서 놓을 곳을 눌러 주세요.</p>
+        <div id="placement" class="thumb" style="touch-action:none;cursor:crosshair"></div>`,
+        "위치 저장",()=>changeMemo(m,{x:temp.x,y:temp.y}),true);
+      const area=byId("placement");
+      draw(area,p,memos.filter(note=>note.id!==m.id));
+      const el=memoNode(temp);area.append(el);
+      el.style.cssText+=";outline:2px dashed #bd3671;cursor:grab;touch-action:none";
+      area.onpointerdown=e=>{
+        const box=area.getBoundingClientRect();
+        const dx=el.contains(e.target)?e.clientX-box.left-el.offsetLeft:el.offsetWidth/2;
+        const dy=el.contains(e.target)?e.clientY-box.top-el.offsetTop:el.offsetHeight/2;
+        function move(event) {
+          temp.x=clamp(100*(event.clientX-box.left-dx)/box.width,1,76);
+          temp.y=clamp(100*(event.clientY-box.top-dy)/box.height,1,Math.min(65,99-el.offsetHeight*100/box.height));
+          position(el,{...temp,w:23,angle:-2});
+        }
+        area.setPointerCapture(e.pointerId);
+        move(e);area.onpointermove=move;area.onlostpointercapture=()=>area.onpointermove=null;
+      };
+    }
+    // 파일을 열었을 때 저장된 내용을 불러옵니다.
+    async function start() {
+      packed=byId("packedPage").textContent.trim()!=="null";
+      try {
+        if(packed||location.hash.startsWith("#visit=")) {
+          await openVisitor(location.hash.slice(7));
+          return;
+        }
+        templates(byId("templateList"),4);
+        if(online) {
+          byId("galleryNav").hidden=false;
+          await connect();
+        } else {
+          accountLabel.textContent="내 자료";
+          await readState();
+          if(!temporary) {
+            const banner=byId("saveMode");
+            banner.hidden=false;
+            banner.textContent=location.protocol==="file:" ?
+              "혼자 체험 중이에요. 이 브라우저에만 저장돼요. 계정과 공유를 시험하려면 압축을 푼 폴더에서 start-windows.bat을 실행하세요." :
+              "서버가 아직 연결되지 않아 이 브라우저에만 저장돼요. 발표자는 Flask 서버에서 받은 index.html로 교체해 주세요.";
+          }
+        }
+        if(screen==="book") renderBook();
+        if(screen==="manage") renderPages();
+      } catch(err) {
+        if(external) {
+          byId("previewHead").textContent="몽글페이지";
+          if(!packed) byId("previewHead").insertAdjacentHTML("beforeend",'<button class="btn" onclick="backFromVisit()">홈으로</button>');
+          byId("previewStage").textContent=err.message;
+        } else {
+          const banner=byId("saveMode");
+          banner.textContent=online?err.message:"저장소를 열지 못했어요. 브라우저의 저장 권한을 확인해 주세요.";
+          banner.hidden=false;
+        }
+      }
+    }
+    window.addEventListener("hashchange",()=>location.reload());
+    window.addEventListener("focus",()=>{
+      if(ready&&!external&&screen==="book"&&!modal.open) refreshBook();
+    });
+    window.addEventListener("unhandledrejection",event=>{
+      const text=event.reason?.message||"작업을 완료하지 못했어요. 다시 시도해 주세요.";
+      if(modal.open) byId("error").textContent=text;
+      else message(text);
+    });
+    start();
+  </script>
+</body>
+</html>
