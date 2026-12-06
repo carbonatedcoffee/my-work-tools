@@ -56,7 +56,7 @@
         <label>별명
           <input type="text" name="name" value="{{ name }}" autocomplete="username" placeholder="한글, 영문, 숫자 등 2~16자" minlength="2" maxlength="16" required>
         </label>
-        <label>발표용 비밀번호
+        <label>비밀번호
           <input type="password" name="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" minlength="8" maxlength="96" placeholder="8자 이상" required>
         </label>
         {% if register %}
